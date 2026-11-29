@@ -1,7 +1,7 @@
 #!/bin/sh
 # Copies the shared core scripts from the app into the Godot importer addon.
 cd "$(dirname "$0")"
-cp app/core/pxb.gd app/core/pxb_builder.gd importers/godot/addons/chuckchu/
+cp app/core/chuckchu.gd app/core/chuckchu_builder.gd importers/godot/addons/chuckchu/
 echo "addon core synced"
 # The AI guide and format spec are built into the exe (척추뼈.exe -- guide / format).
 mkdir -p app/docs

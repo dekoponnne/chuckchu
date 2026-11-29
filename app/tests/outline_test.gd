@@ -42,7 +42,7 @@ func _initialize() -> void:
 	var fails := 0
 	var args := OS.get_cmdline_user_args()
 	var rig: Dictionary = main.rig
-	var Pxb = main.Pxb
+	var Chuckchu = main.Chuckchu
 
 	# --- right-click menu
 	await _right_click(main, "bone", "arm_l")
@@ -70,11 +70,11 @@ func _initialize() -> void:
 		le.text = "팔_왼"
 		le.text_submitted.emit(le.text)
 	await _frames(3)
-	fails += _check(not Pxb.find_bone(rig, "팔_왼").is_empty() and Pxb.find_bone(rig, "arm_l").is_empty() and main.sel_name == "팔_왼", "bone renamed to 팔_왼")
+	fails += _check(not Chuckchu.find_bone(rig, "팔_왼").is_empty() and Chuckchu.find_bone(rig, "arm_l").is_empty() and main.sel_name == "팔_왼", "bone renamed to 팔_왼")
 	var walk: Dictionary = rig["animations"]["walk"]
 	fails += _check(walk["bones"].has("팔_왼"), "animation keys follow the new name")
 	main.rename_item("slot", "head", "머리")
-	fails += _check(not Pxb.find_slot(rig, "머리").is_empty(), "image renamed")
+	fails += _check(not Chuckchu.find_slot(rig, "머리").is_empty(), "image renamed")
 	var bone_it: TreeItem = main._tree_item_of("bone", "chest")
 	var slot_it: TreeItem = main._tree_item_of("slot", "머리")
 	fails += _check(bone_it.get_custom_color(0) != slot_it.get_custom_color(0), "bones and images use different text colours")
@@ -91,19 +91,19 @@ func _initialize() -> void:
 	fails += _check(slot_root == null, "an image can't go to the top level")
 
 	# --- drag: real move keeps the screen position
-	var g0: Transform2D = Pxb.compute_globals(rig)["팔_왼"]
+	var g0: Transform2D = Chuckchu.compute_globals(rig)["팔_왼"]
 	var hist: int = main.history.size()
 	main.move_in_outline("bone", "팔_왼", "")
-	fails += _check(Pxb.find_bone(rig, "팔_왼")["parent"] == "", "bone moved out to the top level")
-	var g1: Transform2D = Pxb.compute_globals(rig)["팔_왼"]
+	fails += _check(Chuckchu.find_bone(rig, "팔_왼")["parent"] == "", "bone moved out to the top level")
+	var g1: Transform2D = Chuckchu.compute_globals(rig)["팔_왼"]
 	fails += _check(g0.origin.distance_to(g1.origin) < 0.01, "it stays where it was on screen")
 	main.move_in_outline("bone", "팔_왼", "hip")
-	fails += _check(Pxb.find_bone(rig, "팔_왼")["parent"] == "hip", "moved back inside hip")
+	fails += _check(Chuckchu.find_bone(rig, "팔_왼")["parent"] == "hip", "moved back inside hip")
 	main.move_in_outline("slot", "머리", "hip")
-	fails += _check(Pxb.find_slot(rig, "머리")["bone"] == "hip", "image moved under hip")
+	fails += _check(Chuckchu.find_slot(rig, "머리")["bone"] == "hip", "image moved under hip")
 	fails += _check(main.history.size() == hist + 3, "each move is one undo step")
 	main.undo()
-	fails += _check(Pxb.find_slot(main.rig, "머리")["bone"] != "hip", "undo puts the image back")
+	fails += _check(Chuckchu.find_slot(main.rig, "머리")["bone"] != "hip", "undo puts the image back")
 	rig = main.rig
 
 	# --- real mouse drag: leg_l onto chest
@@ -138,7 +138,7 @@ func _initialize() -> void:
 	rel.global_position = to
 	root.push_input(rel)
 	await _frames(3)
-	fails += _check(Pxb.find_bone(main.rig, "leg_l")["parent"] == "chest", "mouse drag puts leg_l inside chest (%s)" % Pxb.find_bone(main.rig, "leg_l")["parent"])
+	fails += _check(Chuckchu.find_bone(main.rig, "leg_l")["parent"] == "chest", "mouse drag puts leg_l inside chest (%s)" % Chuckchu.find_bone(main.rig, "leg_l")["parent"])
 
 	# --- delete from the menu, also in animate mode
 	main.set_mode("animate")
@@ -146,12 +146,12 @@ func _initialize() -> void:
 	cm.set_meta("target", {"type": "bone", "name": "팔_왼"})
 	main._on_color_menu(main.MENU_DELETE)
 	await _frames(2)
-	fails += _check(Pxb.find_bone(main.rig, "팔_왼").is_empty(), "지우기 deletes the bone (animate mode too)")
+	fails += _check(Chuckchu.find_bone(main.rig, "팔_왼").is_empty(), "지우기 deletes the bone (animate mode too)")
 	main.set_mode("setup")
 	# a top-level bone holding images can be deleted: images go to its child
 	var n0: int = main.rig["slots"].size()
 	main.delete_item("bone", "root")
-	fails += _check(Pxb.find_bone(main.rig, "root").is_empty() and main.rig["slots"].size() == n0, "top-level bone deleted, images kept")
+	fails += _check(Chuckchu.find_bone(main.rig, "root").is_empty() and main.rig["slots"].size() == n0, "top-level bone deleted, images kept")
 	if args.size() > 0:
 		await _frames(2)
 		await RenderingServer.frame_post_draw

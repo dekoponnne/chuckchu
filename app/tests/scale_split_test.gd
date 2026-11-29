@@ -4,7 +4,7 @@
 ## <godot> --path app --script res://tests/scale_split_test.gd [-- <out_dir>]
 extends SceneTree
 
-const Pxb = preload("res://core/pxb.gd")
+const Chuckchu = preload("res://core/chuckchu.gd")
 const RigEdit = preload("res://editor/rig_edit.gd")
 
 
@@ -37,10 +37,10 @@ func _initialize() -> void:
 	var fails := 0
 	# --- core
 	var tr := {"scale": [{"t": 0.0, "v": [1.0, 1.0], "i": "linear"}], "scale_x": [{"t": 0.0, "v": 2.0, "i": "linear"}]}
-	var rig0 := Pxb.normalize({"bones": [{"name": "a"}], "animations": {"x": {"length": 1.0, "bones": {"a": tr}}}})
+	var rig0 := Chuckchu.normalize({"bones": [{"name": "a"}], "animations": {"x": {"length": 1.0, "bones": {"a": tr}}}})
 	var nt: Dictionary = rig0["animations"]["x"]["bones"]["a"]
 	fails += _check(nt.has("scale_x") and nt["scale_x"][0]["v"] is float, "file loading keeps scale_x as a number")
-	var pose := Pxb.sample_pose(rig0, rig0["animations"]["x"], 0.0)
+	var pose := Chuckchu.sample_pose(rig0, rig0["animations"]["x"], 0.0)
 	fails += _check(is_equal_approx(pose["bones"]["a"]["sx"], 2.0) and is_equal_approx(pose["bones"]["a"]["sy"], 1.0), "scale_x wins over scale's X")
 
 	# --- editor
@@ -58,7 +58,7 @@ func _initialize() -> void:
 	main.commit()
 	var before: Array = []
 	for f in 9:
-		var p: Dictionary = Pxb.sample_pose(main.rig, main.current_anim(), f / main.fps())["bones"]["hip"]
+		var p: Dictionary = Chuckchu.sample_pose(main.rig, main.current_anim(), f / main.fps())["bones"]["hip"]
 		before.append([p["sx"], p["sy"]])
 	main.set_scale_split("hip", true)
 	await _frames(2)
@@ -66,7 +66,7 @@ func _initialize() -> void:
 	fails += _check(t2.has("scale_x") and t2.has("scale_y") and not t2.has("scale"), "split: scale -> scale_x + scale_y")
 	var same := true
 	for f in 9:
-		var p: Dictionary = Pxb.sample_pose(main.rig, main.current_anim(), f / main.fps())["bones"]["hip"]
+		var p: Dictionary = Chuckchu.sample_pose(main.rig, main.current_anim(), f / main.fps())["bones"]["hip"]
 		same = same and is_equal_approx(p["sx"], before[f][0]) and is_equal_approx(p["sy"], before[f][1])
 	fails += _check(same, "split keeps the motion the same")
 	var props: Array = main.timeline.rows().filter(func(r): return r["name"] == "hip" and r["prop"] != "").map(func(r): return r["prop"])
@@ -126,7 +126,7 @@ func _initialize() -> void:
 	main._write_project(path, false)
 	var expect: Array = []
 	for fr in 9:
-		var p: Dictionary = Pxb.sample_pose(main.rig, main.current_anim(), fr / main.fps())["bones"]["hip"]
+		var p: Dictionary = Chuckchu.sample_pose(main.rig, main.current_anim(), fr / main.fps())["bones"]["hip"]
 		expect.append([p["sx"], p["sy"]])
 	main.open_path(path)
 	main.set_mode("animate")
@@ -138,7 +138,7 @@ func _initialize() -> void:
 	var t3 := RigEdit.item_tracks(main.current_anim(), "bone", "hip")
 	same = t3.has("scale") and not t3.has("scale_x")
 	for fr in [0, 3, 4]:  # frames a key sits on (between keys the merged track may differ)
-		var p: Dictionary = Pxb.sample_pose(main.rig, main.current_anim(), fr / main.fps())["bones"]["hip"]
+		var p: Dictionary = Chuckchu.sample_pose(main.rig, main.current_anim(), fr / main.fps())["bones"]["hip"]
 		same = same and absf(p["sx"] - expect[fr][0]) < 0.001 and absf(p["sy"] - expect[fr][1]) < 0.001
 	fails += _check(same, "merging back keeps the values on every keyed frame")
 	main.undo()
@@ -151,7 +151,7 @@ func _initialize() -> void:
 	await _frames(2)
 	var ov = main.overlay
 	var g: Transform2D = main.pose_g["arm_l"]
-	var b: Dictionary = Pxb.find_bone(main.rig, "arm_l")
+	var b: Dictionary = Chuckchu.find_bone(main.rig, "arm_l")
 	var sx0: float = b["sx"]
 	var sy0: float = b["sy"]
 	var along := Vector2.from_angle(g.get_rotation())
@@ -161,7 +161,7 @@ func _initialize() -> void:
 	ov._drag_move(start + along * 2.0, false)
 	ov._drag_move(start + along * 5.0, false)
 	ov._release(start + along * 5.0)
-	b = Pxb.find_bone(main.rig, "arm_l")
+	b = Chuckchu.find_bone(main.rig, "arm_l")
 	fails += _check(b["sx"] > sx0 * 1.3 and is_equal_approx(b["sy"], sy0), "Ctrl+drag along the bone: X only (%.2f, %.2f)" % [b["sx"], b["sy"]])
 	var across := Vector2.from_angle(g.get_rotation() + PI * 0.5)
 	start = g.origin + across * 10.0
@@ -170,7 +170,7 @@ func _initialize() -> void:
 	ov._drag_move(start + across * 2.0, false)
 	ov._drag_move(start - across * 3.0, false)
 	ov._release(start - across * 3.0)
-	b = Pxb.find_bone(main.rig, "arm_l")
+	b = Chuckchu.find_bone(main.rig, "arm_l")
 	fails += _check(b["sy"] < sy0 and is_equal_approx(b["sx"], sx0), "Ctrl+drag across the bone: Y only (%.2f, %.2f)" % [b["sx"], b["sy"]])
 	_ctrl(false)
 	start = g.origin + along * 10.0
@@ -179,7 +179,7 @@ func _initialize() -> void:
 	ov._press(start, false)
 	ov._drag_move(start + along * 5.0, false)
 	ov._release(start + along * 5.0)
-	b = Pxb.find_bone(main.rig, "arm_l")
+	b = Chuckchu.find_bone(main.rig, "arm_l")
 	fails += _check(b["sx"] > sx0 and absf(b["sx"] / sx0 - b["sy"] / sy0) < 0.02, "without Ctrl: both axes together")
 	print("ALL PASSED" if fails == 0 else "%d FAILED" % fails)
 	main.dirty = false

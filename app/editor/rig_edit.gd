@@ -1,7 +1,7 @@
 ## Editor-only rig operations (rename, reparent, delete, keys, IK). Static helpers over the rig Dictionary.
 extends RefCounted
 
-const Pxb = preload("res://core/pxb.gd")
+const Chuckchu = preload("res://core/chuckchu.gd")
 
 
 static func clean_name(s: String) -> String:
@@ -41,17 +41,17 @@ static func is_descendant(rig: Dictionary, bone: String, maybe_ancestor: String)
 	while cur != "" and guard < 1000:
 		if cur == maybe_ancestor:
 			return true
-		cur = Pxb.find_bone(rig, cur).get("parent", "")
+		cur = Chuckchu.find_bone(rig, cur).get("parent", "")
 		guard += 1
 	return false
 
 
 static func bone_depth(rig: Dictionary, bone: String) -> int:
 	var d := 0
-	var cur: String = Pxb.find_bone(rig, bone).get("parent", "")
+	var cur: String = Chuckchu.find_bone(rig, bone).get("parent", "")
 	while cur != "" and d < 1000:
 		d += 1
-		cur = Pxb.find_bone(rig, cur).get("parent", "")
+		cur = Chuckchu.find_bone(rig, cur).get("parent", "")
 	return d
 
 
@@ -59,9 +59,9 @@ static func bone_depth(rig: Dictionary, bone: String) -> int:
 
 ## Creates a bone from a global start/end point. Returns its name.
 static func add_bone(rig: Dictionary, parent: String, from: Vector2, to: Vector2) -> String:
-	var g := Pxb.compute_globals(rig)
+	var g := Chuckchu.compute_globals(rig)
 	var name := unique_name(bone_names(rig), "bone")
-	var b := Pxb.new_bone(name, parent)
+	var b := Chuckchu.new_bone(name, parent)
 	var origin := from
 	var rot := (to - from).angle()
 	var scale := 1.0
@@ -110,20 +110,20 @@ static func rename_bone(rig: Dictionary, old: String, new_name: String) -> Strin
 static func reparent_bone(rig: Dictionary, bone: String, new_parent: String) -> bool:
 	if new_parent != "" and is_descendant(rig, new_parent, bone):
 		return false
-	var g := Pxb.compute_globals(rig)
-	var b := Pxb.find_bone(rig, bone)
+	var g := Chuckchu.compute_globals(rig)
+	var b := Chuckchu.find_bone(rig, bone)
 	var local: Transform2D = g[bone]
 	if new_parent != "":
 		local = g[new_parent].affine_inverse() * g[bone]
-	Pxb.xf_to_dict(local, b)
+	Chuckchu.xf_to_dict(local, b)
 	b["parent"] = new_parent
-	rig["bones"] = Pxb.sort_bones(rig["bones"])
+	rig["bones"] = Chuckchu.sort_bones(rig["bones"])
 	return true
 
 
 ## Deletes a bone; children and slots move to its parent (keeping their screen position).
 static func delete_bone(rig: Dictionary, bone: String) -> String:
-	var b := Pxb.find_bone(rig, bone)
+	var b := Chuckchu.find_bone(rig, bone)
 	if b.is_empty():
 		return ""
 	var parent: String = b["parent"]
@@ -170,7 +170,7 @@ static func delete_bone(rig: Dictionary, bone: String) -> String:
 			var a: Dictionary = s["attachments"][an]
 			if a["type"] == "mesh":
 				for i in a["weights"].size():
-					a["weights"][i] = Pxb.normalize_weights(a["weights"][i], s["bone"], names)
+					a["weights"][i] = Chuckchu.normalize_weights(a["weights"][i], s["bone"], names)
 	for an in rig["animations"]:
 		rig["animations"][an]["bones"].erase(bone)
 	return ""
@@ -180,16 +180,16 @@ static func delete_bone(rig: Dictionary, bone: String) -> String:
 
 ## Moves a slot to another bone keeping sprite attachments where they are on screen.
 static func set_slot_bone(rig: Dictionary, slot: String, bone: String) -> void:
-	var s := Pxb.find_slot(rig, slot)
+	var s := Chuckchu.find_slot(rig, slot)
 	if s.is_empty() or s["bone"] == bone:
 		return
-	var g := Pxb.compute_globals(rig)
+	var g := Chuckchu.compute_globals(rig)
 	var old_g: Transform2D = g.get(s["bone"], Transform2D.IDENTITY)
 	var new_g: Transform2D = g.get(bone, Transform2D.IDENTITY)
 	for an in s["attachments"]:
 		var a: Dictionary = s["attachments"][an]
 		if a["type"] == "sprite":
-			Pxb.xf_to_dict(new_g.affine_inverse() * old_g * Pxb.local_xf(a), a)
+			Chuckchu.xf_to_dict(new_g.affine_inverse() * old_g * Chuckchu.local_xf(a), a)
 	s["bone"] = bone
 
 
@@ -198,7 +198,7 @@ static func rename_slot(rig: Dictionary, old: String, new_name: String) -> Strin
 	if new_name == old:
 		return old
 	new_name = unique_name(slot_names(rig), new_name)
-	Pxb.find_slot(rig, old)["name"] = new_name
+	Chuckchu.find_slot(rig, old)["name"] = new_name
 	for an in rig["animations"]:
 		var anim: Dictionary = rig["animations"][an]
 		if anim["slots"].has(old):
@@ -208,14 +208,14 @@ static func rename_slot(rig: Dictionary, old: String, new_name: String) -> Strin
 
 
 static func delete_slot(rig: Dictionary, slot: String) -> void:
-	var s := Pxb.find_slot(rig, slot)
+	var s := Chuckchu.find_slot(rig, slot)
 	rig["slots"].erase(s)
 	for an in rig["animations"]:
 		rig["animations"][an]["slots"].erase(slot)
 
 
 static func move_slot(rig: Dictionary, slot: String, delta: int) -> void:
-	var i := Pxb.slot_index(rig, slot)
+	var i := Chuckchu.slot_index(rig, slot)
 	var j := i + delta
 	if i < 0 or j < 0 or j >= rig["slots"].size():
 		return
@@ -226,7 +226,7 @@ static func move_slot(rig: Dictionary, slot: String, delta: int) -> void:
 
 ## Moves a slot to array index `to` (0 = drawn first / at the back). Returns true if it moved.
 static func move_slot_to(rig: Dictionary, slot: String, to: int) -> bool:
-	var i := Pxb.slot_index(rig, slot)
+	var i := Chuckchu.slot_index(rig, slot)
 	if i < 0:
 		return false
 	to = clampi(to, 0, rig["slots"].size() - 1)
@@ -240,7 +240,7 @@ static func move_slot_to(rig: Dictionary, slot: String, to: int) -> bool:
 
 ## Attaches every sprite slot to the bone nearest to its image center. Returns how many slots were bound.
 static func auto_bind_slots(rig: Dictionary) -> int:
-	var g := Pxb.compute_globals(rig)
+	var g := Chuckchu.compute_globals(rig)
 	var count := 0
 	for s in rig["slots"]:
 		var a: Dictionary = s["attachments"].get(s["attachment"], {})
@@ -269,7 +269,7 @@ static func auto_bind_slots(rig: Dictionary) -> int:
 ## Global transform of a sprite attachment at the given bone globals.
 static func sprite_global(rig: Dictionary, slot: Dictionary, att: Dictionary, globals: Dictionary) -> Transform2D:
 	var bg: Transform2D = globals.get(slot["bone"], Transform2D.IDENTITY)
-	return bg * Pxb.local_xf(att)
+	return bg * Chuckchu.local_xf(att)
 
 
 # ---------------------------------------------------------------- animation keys
@@ -308,11 +308,11 @@ static func merge_scale(anim: Dictionary, bone: String, fps: float, setup_sx: fl
 	var out: Array = []
 	for f in fl:
 		var t: float = f / fps
-		var b = Pxb.sample_keys(base, t, [setup_sx, setup_sy]) if base.size() > 0 else [setup_sx, setup_sy]
-		var v := [Pxb.sample_keys(xs, t, b[0]) if xs.size() > 0 else b[0], Pxb.sample_keys(ys, t, b[1]) if ys.size() > 0 else b[1]]
+		var b = Chuckchu.sample_keys(base, t, [setup_sx, setup_sy]) if base.size() > 0 else [setup_sx, setup_sy]
+		var v := [Chuckchu.sample_keys(xs, t, b[0]) if xs.size() > 0 else b[0], Chuckchu.sample_keys(ys, t, b[1]) if ys.size() > 0 else b[1]]
 		var nk := {"t": t, "v": v, "i": "linear"}
 		for src in [xs, ys, base]:
-			var i := Pxb.find_key(src, t)
+			var i := Chuckchu.find_key(src, t)
 			if i >= 0:
 				nk["i"] = src[i]["i"]
 				if src[i].has("c"):
@@ -356,7 +356,7 @@ static func key_frames(anim: Dictionary, kind: String, item: String, fps: float)
 static func delete_keys(anim: Dictionary, kind: String, item: String, t: float) -> void:
 	var tr := item_tracks(anim, kind, item)
 	for prop in tr.keys():
-		var i := Pxb.find_key(tr[prop], t)
+		var i := Chuckchu.find_key(tr[prop], t)
 		if i >= 0:
 			tr[prop].remove_at(i)
 		if tr[prop].is_empty():
@@ -369,18 +369,18 @@ static func delete_keys(anim: Dictionary, kind: String, item: String, t: float) 
 static func move_keys(anim: Dictionary, kind: String, item: String, t_from: float, t_to: float) -> void:
 	var tr := item_tracks(anim, kind, item)
 	for prop in tr:
-		var i := Pxb.find_key(tr[prop], t_from)
+		var i := Chuckchu.find_key(tr[prop], t_from)
 		if i < 0:
 			continue
 		var k: Dictionary = tr[prop][i]
 		tr[prop].remove_at(i)
-		Pxb.set_key(tr[prop], t_to, k["v"], k["i"])
+		Chuckchu.set_key(tr[prop], t_to, k["v"], k["i"])
 
 
 static func set_interp(anim: Dictionary, kind: String, item: String, t: float, interp: String) -> void:
 	var tr := item_tracks(anim, kind, item)
 	for prop in tr:
-		var i := Pxb.find_key(tr[prop], t)
+		var i := Chuckchu.find_key(tr[prop], t)
 		if i >= 0:
 			tr[prop][i]["i"] = interp
 
@@ -388,7 +388,7 @@ static func set_interp(anim: Dictionary, kind: String, item: String, t: float, i
 static func interp_at(anim: Dictionary, kind: String, item: String, t: float) -> String:
 	var tr := item_tracks(anim, kind, item)
 	for prop in tr:
-		var i := Pxb.find_key(tr[prop], t)
+		var i := Chuckchu.find_key(tr[prop], t)
 		if i >= 0:
 			return tr[prop][i]["i"]
 	return ""
@@ -402,10 +402,10 @@ static func key_all(anim: Dictionary, kind: String, item: String, pose: Dictiona
 		for pr in [["rot", p["rot"]], ["pos", [p["x"], p["y"]]]] + scales:
 			var tr := track(anim, "bone", item, pr[0])
 			# an existing key keeps its interpolation (and curve)
-			Pxb.set_key(tr, t, pr[1], "" if Pxb.find_key(tr, t) >= 0 else interp)
+			Chuckchu.set_key(tr, t, pr[1], "" if Chuckchu.find_key(tr, t) >= 0 else interp)
 	else:
 		var p: Dictionary = pose["slots"][item]
-		Pxb.set_key(track(anim, "slot", item, "attachment"), t, p["attachment"], "step")
+		Chuckchu.set_key(track(anim, "slot", item, "attachment"), t, p["attachment"], "step")
 
 
 ## Copy of every key at time t: [{kind, item, prop, key}]
@@ -415,7 +415,7 @@ static func copy_frame(anim: Dictionary, t: float) -> Array:
 		var group: Dictionary = anim["bones"] if kind == "bone" else anim["slots"]
 		for item in group:
 			for prop in group[item]:
-				var i := Pxb.find_key(group[item][prop], t)
+				var i := Chuckchu.find_key(group[item][prop], t)
 				if i >= 0:
 					out.append({"kind": kind, "item": item, "prop": prop, "key": group[item][prop][i].duplicate(true)})
 	return out
@@ -424,7 +424,7 @@ static func copy_frame(anim: Dictionary, t: float) -> Array:
 static func paste_frame(anim: Dictionary, clip: Array, t: float) -> void:
 	for c in clip:
 		var k: Dictionary = c["key"]
-		Pxb.set_key(track(anim, c["kind"], c["item"], c["prop"]), t, k["v"] if not k["v"] is Array else k["v"].duplicate(), k["i"])
+		Chuckchu.set_key(track(anim, c["kind"], c["item"], c["prop"]), t, k["v"] if not k["v"] is Array else k["v"].duplicate(), k["i"])
 
 
 static func delete_frame(anim: Dictionary, t: float) -> void:
@@ -443,10 +443,10 @@ static func _nearest_angle(deg: float, ref: float) -> float:
 ## Two-bone IK (bone + its parent) toward a global target, or a simple aim when the bone has no parent.
 ## Returns {bone_name: new local rot (deg)}.
 static func solve_ik(rig: Dictionary, pose_bones: Dictionary, bone: String, target: Vector2) -> Dictionary:
-	var b := Pxb.find_bone(rig, bone)
+	var b := Chuckchu.find_bone(rig, bone)
 	if b.is_empty():
 		return {}
-	var g := Pxb.compute_globals(rig, pose_bones)
+	var g := Chuckchu.compute_globals(rig, pose_bones)
 	var pb: Dictionary = pose_bones.get(bone, b)
 	var a_name: String = b["parent"]
 	var bg: Transform2D = g[bone]
@@ -454,8 +454,8 @@ static func solve_ik(rig: Dictionary, pose_bones: Dictionary, bone: String, targ
 		var desired := rad_to_deg((target - bg.origin).angle())
 		return {bone: _nearest_angle(desired, float(pb["rot"]))}
 	var ag: Transform2D = g[a_name]
-	var pa: Dictionary = pose_bones.get(a_name, Pxb.find_bone(rig, a_name))
-	var a_parent: String = Pxb.find_bone(rig, a_name)["parent"]
+	var pa: Dictionary = pose_bones.get(a_name, Chuckchu.find_bone(rig, a_name))
+	var a_parent: String = Chuckchu.find_bone(rig, a_name)["parent"]
 	var a_parent_rot := 0.0
 	if a_parent != "":
 		a_parent_rot = g[a_parent].get_rotation()

@@ -1,7 +1,7 @@
 ## Mesh helpers: grid mesh from an image's opaque area, automatic weights, weight brush.
 extends RefCounted
 
-const Pxb = preload("res://core/pxb.gd")
+const Chuckchu = preload("res://core/chuckchu.gd")
 
 
 static func _cell_has_alpha(img: Image, x0: int, y0: int, cell: int) -> bool:
@@ -57,7 +57,7 @@ static func _seg_dist(p: Vector2, a: Vector2, b: Vector2) -> float:
 
 ## Default bones for auto weights: the slot's bone, its parent and all its descendants.
 static func default_weight_bones(rig: Dictionary, slot_bone: String) -> Array:
-	var b := Pxb.find_bone(rig, slot_bone)
+	var b := Chuckchu.find_bone(rig, slot_bone)
 	if b.is_empty():
 		return []
 	var subtree: Array = [slot_bone]
@@ -71,10 +71,10 @@ static func default_weight_bones(rig: Dictionary, slot_bone: String) -> Array:
 
 ## Distance-based weights (setup pose). bones: names allowed to influence.
 static func auto_weights(rig: Dictionary, att: Dictionary, bones: Array, slot_bone: String) -> void:
-	var g := Pxb.compute_globals(rig)
+	var g := Chuckchu.compute_globals(rig)
 	var segs: Array = []
 	for bn in bones:
-		var b := Pxb.find_bone(rig, bn)
+		var b := Chuckchu.find_bone(rig, bn)
 		if b.is_empty():
 			continue
 		var bg: Transform2D = g[bn]
@@ -91,8 +91,8 @@ static func auto_weights(rig: Dictionary, att: Dictionary, bones: Array, slot_bo
 			var d := _seg_dist(v, s[1], s[2])
 			pairs.append([s[0], 1.0 / pow(d + 1.0, 4.0)])
 		pairs.sort_custom(func(a, b): return a[1] > b[1])
-		if pairs.size() > Pxb.MAX_INFLUENCES:
-			pairs.resize(Pxb.MAX_INFLUENCES)
+		if pairs.size() > Chuckchu.MAX_INFLUENCES:
+			pairs.resize(Chuckchu.MAX_INFLUENCES)
 		var total := 0.0
 		for p in pairs:
 			total += p[1]
@@ -100,7 +100,7 @@ static func auto_weights(rig: Dictionary, att: Dictionary, bones: Array, slot_bo
 		for p in pairs:
 			if total > 0.0 and p[1] / total >= 0.02:
 				keep.append(p)
-		weights.append(Pxb.normalize_weights(keep, slot_bone, names))
+		weights.append(Chuckchu.normalize_weights(keep, slot_bone, names))
 	att["weights"] = weights
 
 
@@ -141,7 +141,7 @@ static func paint(rig: Dictionary, att: Dictionary, bone: String, center: Vector
 		var pairs: Array = []
 		for k in wl:
 			pairs.append([k, wl[k]])
-		att["weights"][i] = Pxb.normalize_weights(pairs, slot_bone, names)
+		att["weights"][i] = Chuckchu.normalize_weights(pairs, slot_bone, names)
 		changed = true
 	return changed
 

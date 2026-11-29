@@ -2,7 +2,7 @@
 extends VBoxContainer
 
 const CurveEditor = preload("res://editor/curve_editor.gd")
-const Pxb = preload("res://core/pxb.gd")
+const Chuckchu = preload("res://core/chuckchu.gd")
 const RigEdit = preload("res://editor/rig_edit.gd")
 const Ui = preload("res://editor/ui_theme.gd")
 const NormalGen = preload("res://editor/normal_gen.gd")
@@ -17,13 +17,13 @@ func rebuild() -> void:
 		remove_child(c)
 		c.queue_free()
 	if main.mode == "light":
-		if main.sel_type == "slot" and not Pxb.find_slot(main.rig, main.sel_name).is_empty():
+		if main.sel_type == "slot" and not Chuckchu.find_slot(main.rig, main.sel_name).is_empty():
 			_light_part_panel()
 		else:
 			_light_panel()
-	elif main.sel_type == "bone" and not Pxb.find_bone(main.rig, main.sel_name).is_empty():
+	elif main.sel_type == "bone" and not Chuckchu.find_bone(main.rig, main.sel_name).is_empty():
 		_bone_panel()
-	elif main.sel_type == "slot" and not Pxb.find_slot(main.rig, main.sel_name).is_empty():
+	elif main.sel_type == "slot" and not Chuckchu.find_slot(main.rig, main.sel_name).is_empty():
 		_slot_panel()
 	else:
 		_rig_panel()
@@ -285,7 +285,7 @@ func _rig_panel() -> void:
 
 func _bone_panel() -> void:
 	var rig: Dictionary = main.rig
-	var b := Pxb.find_bone(rig, main.sel_name)
+	var b := Chuckchu.find_bone(rig, main.sel_name)
 	var name: String = b["name"]
 	_title(name, "본")
 	_color_row("bone", name, str(b.get("color", "")))
@@ -326,7 +326,7 @@ func _bone_panel() -> void:
 		var keyed := {}
 		var tracks := RigEdit.item_tracks(anim, "bone", name)
 		for prop in tracks:
-			keyed[prop] = Pxb.find_key(tracks[prop], main.key_time()) >= 0
+			keyed[prop] = Chuckchu.find_key(tracks[prop], main.key_time()) >= 0
 		if interp != "":
 			_section("변형", "◆ 프레임 %d에 키" % main.frame(), "KeyLabel")
 		else:
@@ -448,7 +448,7 @@ func _bone_sliders(src: Dictionary, apply: Callable, keyed: Dictionary = {}) -> 
 
 func _slot_panel() -> void:
 	var rig: Dictionary = main.rig
-	var s := Pxb.find_slot(rig, main.sel_name)
+	var s := Chuckchu.find_slot(rig, main.sel_name)
 	var name: String = s["name"]
 	_title(name, "이미지")
 	_color_row("slot", name, str(s.get("color", "")))
@@ -604,7 +604,7 @@ func _light_panel() -> void:
 
 func _light_part_panel() -> void:
 	var L = main.lighting
-	var s := Pxb.find_slot(main.rig, main.sel_name)
+	var s := Chuckchu.find_slot(main.rig, main.sel_name)
 	var a: Dictionary = s["attachments"].get(s["attachment"], {})
 	_title(s["name"])
 	_note("이 파츠의 노멀맵")

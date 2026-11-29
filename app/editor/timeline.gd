@@ -1,7 +1,7 @@
 ## Dope-sheet timeline: one row per bone and slot, diamonds for keys.
 extends Control
 
-const Pxb = preload("res://core/pxb.gd")
+const Chuckchu = preload("res://core/chuckchu.gd")
 const RigEdit = preload("res://editor/rig_edit.gd")
 const Ui = preload("res://editor/ui_theme.gd")
 
@@ -118,7 +118,7 @@ func _draw() -> void:
 		draw_string(font, Vector2(12, 30), "움직이기 모드(Tab)에서 타임라인을 사용합니다.", HORIZONTAL_ALIGNMENT_LEFT, -1, Ui.FS, Ui.c("sub"))
 		return
 	var fps: float = main.fps()
-	var n := Pxb.frame_count(main.rig, anim)
+	var n := Chuckchu.frame_count(main.rig, anim)
 	var cur: int = main.frame()
 	var line := Ui.c("cellline")
 	# columns: alternating, past-the-end dimmed, current frame tinted

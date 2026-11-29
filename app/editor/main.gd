@@ -1,8 +1,8 @@
 ## 척추뼈 (Chuckchu) main window: owns the rig data, history, selection and all panels.
 extends Control
 
-const Pxb = preload("res://core/pxb.gd")
-const Builder = preload("res://core/pxb_builder.gd")
+const Chuckchu = preload("res://core/chuckchu.gd")
+const Builder = preload("res://core/chuckchu_builder.gd")
 const RigEdit = preload("res://editor/rig_edit.gd")
 const MeshTools = preload("res://editor/mesh_tools.gd")
 const Overlay = preload("res://editor/canvas_overlay.gd")
@@ -34,7 +34,7 @@ const EXT := "chuckchu"
 const ZOOMS := [1.0, 2.0, 3.0, 4.0, 6.0, 8.0, 12.0, 16.0, 24.0, 32.0]
 
 # ---- data
-var rig: Dictionary = Pxb.new_rig()
+var rig: Dictionary = Chuckchu.new_rig()
 var project_path := ""
 var images := {}       # image name -> Image
 var textures := {}     # image name -> ImageTexture
@@ -821,7 +821,7 @@ func unbake_jiggle() -> void:
 
 ## 흔들림 켜기 / 끄기 on a bone (setup data).
 func set_bone_jiggle(bone: String, on: bool) -> void:
-	var b := Pxb.find_bone(rig, bone)
+	var b := Chuckchu.find_bone(rig, bone)
 	if b.is_empty():
 		return
 	if on:
@@ -835,7 +835,7 @@ func set_bone_jiggle(bone: String, on: bool) -> void:
 
 
 func set_jiggle_value(bone: String, key: String, v: float) -> void:
-	var b := Pxb.find_bone(rig, bone)
+	var b := Chuckchu.find_bone(rig, bone)
 	if b.has("jiggle"):
 		b["jiggle"][key] = v
 		_jsim = null
@@ -894,11 +894,11 @@ func key_time() -> float:
 
 
 func selected_slot() -> Dictionary:
-	return Pxb.find_slot(rig, sel_name) if sel_type == "slot" else {}
+	return Chuckchu.find_slot(rig, sel_name) if sel_type == "slot" else {}
 
 
 func selected_bone() -> Dictionary:
-	return Pxb.find_bone(rig, sel_name) if sel_type == "bone" else {}
+	return Chuckchu.find_bone(rig, sel_name) if sel_type == "bone" else {}
 
 
 func active_attachment(slot: Dictionary) -> Dictionary:
@@ -935,13 +935,13 @@ func rebuild() -> void:
 ## Pose changed: re-sample and move the preview.
 func refresh_pose() -> void:
 	var anim := current_anim()
-	rest_g = Pxb.compute_globals(rig)
-	pose = Pxb.sample_pose(rig, anim, time)
+	rest_g = Chuckchu.compute_globals(rig)
+	pose = Chuckchu.sample_pose(rig, anim, time)
 	if playing and _jsim != null and jiggle_preview:  # 흔들림 preview while playing
 		for bn in _jsim.last_rot:
 			if pose["bones"].has(bn):
 				pose["bones"][bn]["rot"] = _jsim.last_rot[bn]
-	pose_g = Pxb.compute_globals(rig, pose["bones"])
+	pose_g = Chuckchu.compute_globals(rig, pose["bones"])
 	if builder:
 		builder.apply_pose(pose, mode == "setup")
 		_apply_hidden(builder)
@@ -949,8 +949,8 @@ func refresh_pose() -> void:
 		order_list.refresh()  # draw order can be keyed: the list shows this frame's order
 	if ghosts.size() == 2 and not anim.is_empty():
 		var step := 1.0 / fps()
-		ghosts[0].apply_pose(Pxb.sample_pose(rig, anim, maxf(0.0, time - step)))
-		ghosts[1].apply_pose(Pxb.sample_pose(rig, anim, time + step))
+		ghosts[0].apply_pose(Chuckchu.sample_pose(rig, anim, maxf(0.0, time - step)))
+		ghosts[1].apply_pose(Chuckchu.sample_pose(rig, anim, time + step))
 		_apply_hidden(ghosts[0])
 		_apply_hidden(ghosts[1])
 	overlay.queue_redraw()
@@ -1197,14 +1197,14 @@ func _flag_up(flags: Dictionary, type: String, item: String) -> bool:
 		return true
 	var bone := ""
 	if type == "slot":
-		bone = str(Pxb.find_slot(rig, item).get("bone", ""))
+		bone = str(Chuckchu.find_slot(rig, item).get("bone", ""))
 	else:
-		bone = str(Pxb.find_bone(rig, item).get("parent", ""))
+		bone = str(Chuckchu.find_bone(rig, item).get("parent", ""))
 	var guard := 0
 	while bone != "" and guard < 256:
 		if flags.has("bone:" + bone):
 			return true
-		bone = str(Pxb.find_bone(rig, bone).get("parent", ""))
+		bone = str(Chuckchu.find_bone(rig, bone).get("parent", ""))
 		guard += 1
 	return false
 
@@ -1281,13 +1281,13 @@ func _tree_depth(it: TreeItem) -> int:
 
 
 func _item_color(md: Dictionary) -> String:
-	var d := Pxb.find_bone(rig, md["name"]) if md["type"] == "bone" else Pxb.find_slot(rig, md["name"])
+	var d := Chuckchu.find_bone(rig, md["name"]) if md["type"] == "bone" else Chuckchu.find_slot(rig, md["name"])
 	return str(d.get("color", ""))
 
 
 ## Sets (or clears with "") the outline colour of a bone or image.
 func set_item_color(type: String, item: String, hex: String) -> void:
-	var d := Pxb.find_bone(rig, item) if type == "bone" else Pxb.find_slot(rig, item)
+	var d := Chuckchu.find_bone(rig, item) if type == "bone" else Chuckchu.find_slot(rig, item)
 	if d.is_empty():
 		return
 	if hex == "":
@@ -1452,7 +1452,7 @@ func _tree_get_drag(at: Vector2):
 	pv.add_child(l)
 	pv.modulate = Color(1, 1, 1, 0.85)
 	tree.set_drag_preview(pv)
-	return {"pxb_outline": md}
+	return {"chuckchu_outline": md}
 
 
 ## Section of a row like Tree computes it: -1 above, 0 on, 1 below.
@@ -1471,24 +1471,24 @@ func tree_drop_parent(md: Dictionary, at: Vector2):
 		var tmd: Dictionary = it.get_metadata(0)
 		var sec := _tree_section(it, at)
 		if tmd["type"] == "bone":
-			parent = tmd["name"] if sec == 0 else str(Pxb.find_bone(rig, tmd["name"])["parent"])
+			parent = tmd["name"] if sec == 0 else str(Chuckchu.find_bone(rig, tmd["name"])["parent"])
 		else:
-			parent = str(Pxb.find_slot(rig, tmd["name"])["bone"])
+			parent = str(Chuckchu.find_slot(rig, tmd["name"])["bone"])
 	if md["type"] == "bone":
 		if parent == md["name"] or (parent != "" and RigEdit.is_descendant(rig, parent, md["name"])):
 			return null
-		if str(Pxb.find_bone(rig, md["name"]).get("parent", "")) == parent:
+		if str(Chuckchu.find_bone(rig, md["name"]).get("parent", "")) == parent:
 			return null
 	else:
-		if parent == "" or str(Pxb.find_slot(rig, md["name"]).get("bone", "")) == parent:
+		if parent == "" or str(Chuckchu.find_slot(rig, md["name"]).get("bone", "")) == parent:
 			return null
 	return parent
 
 
 func _tree_can_drop(at: Vector2, data) -> bool:
-	if not (data is Dictionary and data.has("pxb_outline")) or mode != "setup":
+	if not (data is Dictionary and data.has("chuckchu_outline")) or mode != "setup":
 		return false
-	var ok = tree_drop_parent(data["pxb_outline"], at) != null
+	var ok = tree_drop_parent(data["chuckchu_outline"], at) != null
 	# no line / highlight on spots where it can't go
 	tree.drop_mode_flags = TREE_DRAG_FLAGS if ok else 0
 	return ok
@@ -1496,7 +1496,7 @@ func _tree_can_drop(at: Vector2, data) -> bool:
 
 func _tree_drop(at: Vector2, data) -> void:
 	tree.drop_mode_flags = TREE_DRAG_FLAGS
-	var md: Dictionary = data["pxb_outline"]
+	var md: Dictionary = data["chuckchu_outline"]
 	var parent = tree_drop_parent(md, at)
 	tree.drop_mode_flags = 0
 	if parent == null:
@@ -1542,7 +1542,7 @@ func _refresh_anim_bar() -> void:
 				c.disabled = not enabled and c != anim_option
 	anim_option.disabled = mode != "animate"
 	if not anim.is_empty():
-		anim_len.set_value_no_signal(Pxb.frame_count(rig, anim))
+		anim_len.set_value_no_signal(Chuckchu.frame_count(rig, anim))
 		anim_loop.set_pressed_no_signal(anim["loop"])
 		anim_stepped.set_pressed_no_signal(anim["stepped"])
 
@@ -1552,7 +1552,7 @@ func _update_frame_label() -> void:
 	if anim.is_empty():
 		frame_label.text = "  셋업 포즈" if mode == "setup" else "  애니메이션 없음"
 	else:
-		frame_label.text = "  %d / %d 프레임    %d fps" % [frame(), Pxb.frame_count(rig, anim), int(fps())]
+		frame_label.text = "  %d / %d 프레임    %d fps" % [frame(), Chuckchu.frame_count(rig, anim), int(fps())]
 	play_button.icon = Ui.ico("pause" if playing else "play", 16)
 
 
@@ -1656,9 +1656,9 @@ func _restore_history() -> void:
 	rig = history[hist_index].duplicate(true)
 	lighting.regen_all()
 	dirty = true
-	if sel_type == "bone" and Pxb.find_bone(rig, sel_name).is_empty():
+	if sel_type == "bone" and Chuckchu.find_bone(rig, sel_name).is_empty():
 		select("", "")
-	if sel_type == "slot" and Pxb.find_slot(rig, sel_name).is_empty():
+	if sel_type == "slot" and Chuckchu.find_slot(rig, sel_name).is_empty():
 		select("", "")
 	if not rig["animations"].has(anim_name):
 		anim_name = rig["animations"].keys()[0] if rig["animations"].size() > 0 else ""
@@ -1674,8 +1674,8 @@ func select(type: String, item: String) -> void:
 	sel_name = item
 	if type == "bone":
 		paint_bone = item
-	elif type == "slot" and not Pxb.find_slot(rig, item).is_empty() and paint_bone == "":
-		paint_bone = Pxb.find_slot(rig, item)["bone"]
+	elif type == "slot" and not Chuckchu.find_slot(rig, item).is_empty() and paint_bone == "":
+		paint_bone = Chuckchu.find_slot(rig, item)["bone"]
 	timeline.sel_keys.clear()
 	refresh_panels()
 	overlay.queue_redraw()
@@ -1689,7 +1689,7 @@ func set_mode(m: String) -> void:
 	playing = false
 	if mode == "animate":
 		if rig["animations"].is_empty():
-			rig["animations"]["idle"] = Pxb.new_animation(1.0)
+			rig["animations"]["idle"] = Chuckchu.new_animation(1.0)
 			commit()
 		if not rig["animations"].has(anim_name):
 			anim_name = rig["animations"].keys()[0]
@@ -1725,7 +1725,7 @@ func set_tool(t: int) -> void:
 func set_bone_values(bone: String, vals: Dictionary) -> void:
 	playing = false
 	if mode == "setup":
-		var b := Pxb.find_bone(rig, bone)
+		var b := Chuckchu.find_bone(rig, bone)
 		for k in vals:
 			b[k] = vals[k]
 	else:
@@ -1738,18 +1738,18 @@ func set_bone_values(bone: String, vals: Dictionary) -> void:
 		var t := key_time()
 		if vals.has("rot"):
 			var tr_rot := RigEdit.track(anim, "bone", bone, "rot")
-			Pxb.set_key(tr_rot, t, p["rot"], _new_key_interp(tr_rot, t))
+			Chuckchu.set_key(tr_rot, t, p["rot"], _new_key_interp(tr_rot, t))
 		if vals.has("x") or vals.has("y"):
 			var tr_pos := RigEdit.track(anim, "bone", bone, "pos")
-			Pxb.set_key(tr_pos, t, [p["x"], p["y"]], _new_key_interp(tr_pos, t))
+			Chuckchu.set_key(tr_pos, t, [p["x"], p["y"]], _new_key_interp(tr_pos, t))
 		if RigEdit.is_scale_split(anim, bone):  # X / Y keyed on their own
 			for pr in [["sx", "scale_x"], ["sy", "scale_y"]]:
 				if vals.has(pr[0]):
 					var tr_s := RigEdit.track(anim, "bone", bone, pr[1])
-					Pxb.set_key(tr_s, t, float(p[pr[0]]), _new_key_interp(tr_s, t))
+					Chuckchu.set_key(tr_s, t, float(p[pr[0]]), _new_key_interp(tr_s, t))
 		elif vals.has("sx") or vals.has("sy"):
 			var tr_scale := RigEdit.track(anim, "bone", bone, "scale")
-			Pxb.set_key(tr_scale, t, [p["sx"], p["sy"]], _new_key_interp(tr_scale, t))
+			Chuckchu.set_key(tr_scale, t, [p["sx"], p["sy"]], _new_key_interp(tr_scale, t))
 	refresh_pose()
 
 
@@ -1763,7 +1763,7 @@ func set_scale_split(bone: String, on: bool) -> void:
 		RigEdit.split_scale(anim, bone)
 		timeline.expanded[bone] = true
 	else:
-		var b := Pxb.find_bone(rig, bone)
+		var b := Chuckchu.find_bone(rig, bone)
 		RigEdit.merge_scale(anim, bone, fps(), float(b["sx"]), float(b["sy"]))
 	timeline.clear_selection()
 	commit()
@@ -1774,11 +1774,11 @@ func set_scale_split(bone: String, on: bool) -> void:
 
 ## Interpolation for a key written at t: an existing key keeps its own (and its curve).
 func _new_key_interp(keys: Array, t: float) -> String:
-	return "" if Pxb.find_key(keys, t) >= 0 else new_key_interp
+	return "" if Chuckchu.find_key(keys, t) >= 0 else new_key_interp
 
 
 func set_attachment_values(slot_name: String, vals: Dictionary) -> void:
-	var s := Pxb.find_slot(rig, slot_name)
+	var s := Chuckchu.find_slot(rig, slot_name)
 	var a: Dictionary = s["attachments"].get(s["attachment"], {})
 	for k in vals:
 		a[k] = vals[k]
@@ -1797,12 +1797,12 @@ func rebuild_preview_only() -> void:
 
 
 func set_slot_attachment(slot_name: String, att: String) -> void:
-	var s := Pxb.find_slot(rig, slot_name)
+	var s := Chuckchu.find_slot(rig, slot_name)
 	if mode == "setup":
 		s["attachment"] = att
 	else:
 		var anim := current_anim()
-		Pxb.set_key(RigEdit.track(anim, "slot", slot_name, "attachment"), key_time(), att, "step")
+		Chuckchu.set_key(RigEdit.track(anim, "slot", slot_name, "attachment"), key_time(), att, "step")
 	commit()
 	rebuild()
 
@@ -1811,7 +1811,7 @@ func set_slot_order_key(slot_name: String, order: int) -> void:
 	var anim := current_anim()
 	if anim.is_empty():
 		return
-	Pxb.set_key(RigEdit.track(anim, "slot", slot_name, "order"), key_time(), order, "step")
+	Chuckchu.set_key(RigEdit.track(anim, "slot", slot_name, "order"), key_time(), order, "step")
 	commit()
 	refresh_pose()
 	timeline.queue_redraw()
@@ -1854,13 +1854,13 @@ func _key_order_list(order: Array, f: int) -> void:
 	# before the first key a track holds that key's value; key the order frame 0 had so earlier
 	# frames keep it (Spine: setup order until the first draw-order key)
 	if f > 0:
-		var o0 := draw_order_now(Pxb.sample_pose(rig, anim, 0.0))
+		var o0 := draw_order_now(Chuckchu.sample_pose(rig, anim, 0.0))
 		for i in n:
 			var tr := RigEdit.track(anim, "slot", o0[i], "order")
 			if tr.is_empty() or float(tr[0]["t"]) > f / fps() - 0.0005:  # no key on or before f yet
-				Pxb.set_key(tr, 0.0, n - 1 - i, "step")
+				Chuckchu.set_key(tr, 0.0, n - 1 - i, "step")
 	for i in n:
-		Pxb.set_key(RigEdit.track(anim, "slot", order[i], "order"), f / fps(), n - 1 - i, "step")
+		Chuckchu.set_key(RigEdit.track(anim, "slot", order[i], "order"), f / fps(), n - 1 - i, "step")
 	commit()
 	refresh_pose()
 	order_list.refresh()
@@ -1898,13 +1898,13 @@ func _move_selected_slot(delta: int) -> void:
 func _last_frame() -> void:
 	var anim := current_anim()
 	if not anim.is_empty():
-		set_frame(Pxb.frame_count(rig, anim))
+		set_frame(Chuckchu.frame_count(rig, anim))
 
 
 func _next_frame() -> void:
 	var anim := current_anim()
 	if not anim.is_empty():
-		set_frame((frame() + 1) % (Pxb.frame_count(rig, anim) + 1))
+		set_frame((frame() + 1) % (Chuckchu.frame_count(rig, anim) + 1))
 
 
 func auto_bind_all() -> void:
@@ -1971,7 +1971,7 @@ func delete_selected() -> void:
 # ---- mesh
 
 func convert_to_mesh(slot_name: String, cell: int) -> void:
-	var s := Pxb.find_slot(rig, slot_name)
+	var s := Chuckchu.find_slot(rig, slot_name)
 	var an: String = s["attachment"]
 	var a: Dictionary = s["attachments"].get(an, {})
 	if a.is_empty():
@@ -1980,7 +1980,7 @@ func convert_to_mesh(slot_name: String, cell: int) -> void:
 	if sprite.is_empty() or not images.has(sprite["image"]):
 		show_message("원본 이미지 정보가 없어 메시를 만들 수 없습니다.")
 		return
-	var g := Pxb.compute_globals(rig)
+	var g := Chuckchu.compute_globals(rig)
 	var sg := RigEdit.sprite_global(rig, s, sprite, g)
 	var m := MeshTools.grid_mesh(images[sprite["image"]], sprite["image"], cell, sg)
 	if m["verts"].is_empty():
@@ -1995,7 +1995,7 @@ func convert_to_mesh(slot_name: String, cell: int) -> void:
 
 
 func mesh_to_sprite(slot_name: String) -> void:
-	var s := Pxb.find_slot(rig, slot_name)
+	var s := Chuckchu.find_slot(rig, slot_name)
 	var an: String = s["attachment"]
 	var a: Dictionary = s["attachments"].get(an, {})
 	if a.get("type", "") != "mesh" or not a.has("from_sprite"):
@@ -2038,7 +2038,7 @@ func set_animation(n: String) -> void:
 
 func add_animation() -> void:
 	var n := RigEdit.unique_name(rig["animations"].keys(), "anim")
-	rig["animations"][n] = Pxb.new_animation(1.0)
+	rig["animations"][n] = Chuckchu.new_animation(1.0)
 	anim_name = n
 	time = 0.0
 	commit()
@@ -2061,7 +2061,7 @@ func delete_animation() -> void:
 	var do_delete := func():
 		rig["animations"].erase(anim_name)
 		if rig["animations"].is_empty():
-			rig["animations"]["idle"] = Pxb.new_animation(1.0)
+			rig["animations"]["idle"] = Chuckchu.new_animation(1.0)
 		anim_name = rig["animations"].keys()[0]
 		commit()
 		rebuild()
@@ -2116,7 +2116,7 @@ func set_frame(f: int) -> void:
 	if anim.is_empty():
 		return
 	playing = false
-	time = float(clampi(f, 0, Pxb.frame_count(rig, anim))) / fps()
+	time = float(clampi(f, 0, Chuckchu.frame_count(rig, anim))) / fps()
 	refresh_pose()
 	inspector.rebuild()
 
@@ -2243,7 +2243,7 @@ func paste_keys(at: int) -> Array:
 	for c in key_clip:
 		var f: int = at + int(c["df"])
 		var k: Dictionary = c["key"]
-		Pxb.set_key(RigEdit.track(anim, c["kind"], c["item"], c["prop"]), f / fps(), k["v"].duplicate() if k["v"] is Array else k["v"], k["i"], k.get("c", []))
+		Chuckchu.set_key(RigEdit.track(anim, c["kind"], c["item"], c["prop"]), f / fps(), k["v"].duplicate() if k["v"] is Array else k["v"], k["i"], k.get("c", []))
 		var cell := {"type": c["kind"], "name": c["item"], "frame": f}
 		if not timeline.is_selected_in(sel, cell):
 			sel.append(cell)
@@ -2266,7 +2266,7 @@ func timeline_move_selection(sel: Array, delta: int, copy: bool) -> Array:
 	for g in got:
 		var k: Dictionary = g["key"]
 		var f: int = maxi(0, g["f"] + delta)
-		Pxb.set_key(RigEdit.track(anim, g["kind"], g["item"], g["prop"]), f / fps(), k["v"].duplicate() if k["v"] is Array else k["v"], k["i"], k.get("c", []))
+		Chuckchu.set_key(RigEdit.track(anim, g["kind"], g["item"], g["prop"]), f / fps(), k["v"].duplicate() if k["v"] is Array else k["v"], k["i"], k.get("c", []))
 	commit()
 	refresh_pose()
 	inspector.rebuild()
@@ -2422,7 +2422,7 @@ func step_frame(d: int) -> void:
 	var anim := current_anim()
 	if anim.is_empty():
 		return
-	var n := Pxb.frame_count(rig, anim)
+	var n := Chuckchu.frame_count(rig, anim)
 	set_frame(posmod(frame() + d, n + 1))
 
 
@@ -2482,7 +2482,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			KEY_RIGHT, KEY_PERIOD:
 				var anim := current_anim()
 				if not anim.is_empty():
-					var n := Pxb.frame_count(rig, anim)
+					var n := Chuckchu.frame_count(rig, anim)
 					set_frame((frame() + 1) % (n + 1))
 			KEY_END:
 				_last_frame()
@@ -2840,7 +2840,7 @@ func _on_files_dropped(files: PackedStringArray) -> void:
 # ================================================================ files
 
 func new_project() -> void:
-	rig = Pxb.new_rig()
+	rig = Chuckchu.new_rig()
 	hidden_items.clear()
 	locked_items.clear()
 	project_path = ""
@@ -2857,7 +2857,7 @@ func new_project() -> void:
 
 
 func open_path(path: String) -> void:
-	var r := Pxb.load_file(path)
+	var r := Chuckchu.load_file(path)
 	if r.is_empty():
 		show_message("파일을 열 수 없습니다:\n" + path)
 		return
@@ -2875,7 +2875,7 @@ func open_path(path: String) -> void:
 	textures.clear()
 	var base := path.get_base_dir()
 	for n in rig["images"]:
-		var p := Pxb.image_path(rig, n, base)
+		var p := Chuckchu.image_path(rig, n, base)
 		if p != "" and FileAccess.file_exists(p):
 			var img := Image.load_from_file(p)
 			if img:
@@ -2941,7 +2941,7 @@ func _write_project(path: String, adopt_paths: bool) -> bool:
 	lighting.save_maps(dir, out)
 	if adopt_paths:
 		rig["images"] = out["images"].duplicate()
-	if Pxb.save_file(out, path) != OK:
+	if Chuckchu.save_file(out, path) != OK:
 		show_message("저장하지 못했습니다:\n" + path)
 		return false
 	return true
@@ -3161,7 +3161,7 @@ func _pick_aseprite_queue(queue: Array, into_slot: String) -> void:
 func add_images(items: Array, into_slot: String) -> void:
 	if items.is_empty():
 		return
-	var target := Pxb.find_slot(rig, into_slot)
+	var target := Chuckchu.find_slot(rig, into_slot)
 	var last_slot := ""
 	var last_added := ""
 	for it in items:
@@ -3213,11 +3213,11 @@ func _add_one_image(it: Array, target: Dictionary) -> Dictionary:
 	var slot: Dictionary = target
 	if slot.is_empty():
 		if rig["bones"].is_empty():
-			rig["bones"].append(Pxb.new_bone("root"))
+			rig["bones"].append(Chuckchu.new_bone("root"))
 		var bone: String = sel_name if sel_type == "bone" else rig["bones"][0]["name"]
 		if sel_type == "slot":
 			bone = selected_slot()["bone"]
-		slot = Pxb.new_slot(RigEdit.unique_name(RigEdit.slot_names(rig), iname), bone)
+		slot = Chuckchu.new_slot(RigEdit.unique_name(RigEdit.slot_names(rig), iname), bone)
 		rig["slots"].append(slot)
 	_attach_image(slot, iname, Transform2D(0.0, center), target.is_empty())
 	return {"image": iname, "slot": slot}
@@ -3234,10 +3234,10 @@ func _register_image(base: String, img: Image) -> String:
 
 ## Adds image `iname` to `slot`, placed at the world transform `world` (image centre).
 func _attach_image(slot: Dictionary, iname: String, world: Transform2D, make_active: bool) -> String:
-	var g := Pxb.compute_globals(rig)
-	var att := Pxb.new_sprite_attachment(iname)
+	var g := Chuckchu.compute_globals(rig)
+	var att := Chuckchu.new_sprite_attachment(iname)
 	var bg: Transform2D = g.get(slot["bone"], Transform2D.IDENTITY)
-	Pxb.xf_to_dict(bg.affine_inverse() * world, att)
+	Chuckchu.xf_to_dict(bg.affine_inverse() * world, att)
 	var an := RigEdit.unique_name(slot["attachments"].keys(), iname)
 	slot["attachments"][an] = att
 	if slot["attachment"] == "" or make_active:
@@ -3249,7 +3249,7 @@ func _attach_image(slot: Dictionary, iname: String, world: Transform2D, make_act
 ## <part>_2, _3 ... A copy of the whole Aseprite canvas lands exactly where the layer is; a copied
 ## selection is centred on the image the part shows now (same rotation and scale).
 func paste_swap_image(slot_name: String) -> bool:
-	var slot := Pxb.find_slot(rig, slot_name)
+	var slot := Chuckchu.find_slot(rig, slot_name)
 	if slot.is_empty():
 		return false
 	if not DisplayServer.clipboard_has_image():
@@ -3265,7 +3265,7 @@ func paste_swap_image(slot_name: String) -> bool:
 		toast("복사한 이미지가 투명해서 붙여넣을 게 없어요.")
 		return false
 	var cur: Dictionary = slot["attachments"].get(slot["attachment"], {})
-	var g := Pxb.compute_globals(rig)
+	var g := Chuckchu.compute_globals(rig)
 	var bg: Transform2D = g.get(slot["bone"], Transform2D.IDENTITY)
 	var world := Transform2D.IDENTITY
 	var src: Dictionary = rig["sources"].get(cur.get("image", ""), {})
@@ -3277,7 +3277,7 @@ func paste_swap_image(slot_name: String) -> bool:
 		# whole canvas: same spot as the layers it was imported with
 		world = Transform2D(0.0, Vector2(used.position) + Vector2(used.size) * 0.5 - canvas * 0.5)
 	elif cur.get("type", "") == "sprite":
-		world = bg * Pxb.local_xf(cur)
+		world = bg * Chuckchu.local_xf(cur)
 	else:
 		world = bg
 	var base: String = slot_name
@@ -3418,7 +3418,7 @@ func _replace_image(n: String, full: Image) -> bool:
 static func _shift_sprite(a: Dictionary, delta: Vector2) -> void:
 	if delta.length_squared() < 0.0001:
 		return
-	Pxb.xf_to_dict(Pxb.local_xf(a) * Transform2D(0.0, delta), a)
+	Chuckchu.xf_to_dict(Chuckchu.local_xf(a) * Transform2D(0.0, delta), a)
 	for k in ["x", "y", "rot", "sx", "sy"]:
 		a[k] = snappedf(a[k], 0.001)
 
@@ -3513,7 +3513,7 @@ func _lighttest(path: String, out_dir: String) -> void:
 
 
 func _reload_report() -> String:
-	var g := Pxb.compute_globals(rig)
+	var g := Chuckchu.compute_globals(rig)
 	var parts := PackedStringArray()
 	for s in rig["slots"]:
 		var a: Dictionary = s["attachments"][s["attachment"]]
@@ -3530,13 +3530,13 @@ func _shot(out_dir: String, file: String) -> void:
 
 
 ## Opens a file, drives the UI through the main screens and saves screenshots + a baked sheet.
-func _autotest(pxb_path: String, out_dir: String) -> void:
+func _autotest(chuckchu_path: String, out_dir: String) -> void:
 	if out_dir == "":
 		get_tree().quit()
 		return
 	DirAccess.make_dir_recursive_absolute(out_dir)
 	await _shot(out_dir, "01_empty.png")
-	open_path(pxb_path)
+	open_path(chuckchu_path)
 	await get_tree().process_frame
 	fit_view()
 	select("bone", "arm_l")

@@ -4,7 +4,7 @@
 extends Control
 
 const Ui = preload("res://editor/ui_theme.gd")
-const Pxb = preload("res://core/pxb.gd")
+const Chuckchu = preload("res://core/chuckchu.gd")
 
 const ROW_H := 24.0
 const DRAG_START := 4.0
@@ -140,7 +140,7 @@ func _autoscroll(delta: float) -> void:
 
 func _row(n: String, y: float, lifted: bool) -> void:
 	var w := size.x
-	var s := Pxb.find_slot(main.rig, n)
+	var s := Chuckchu.find_slot(main.rig, n)
 	var hex := str(s.get("color", ""))
 	var r := Rect2(0, y, w, ROW_H)
 	if lifted:

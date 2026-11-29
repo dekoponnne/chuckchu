@@ -2,7 +2,7 @@
 ## left) to next key (top right). Drag the two handles; a dot on the right replays the motion.
 extends Control
 
-const Pxb = preload("res://core/pxb.gd")
+const Chuckchu = preload("res://core/chuckchu.gd")
 const Ui = preload("res://editor/ui_theme.gd")
 
 signal changed(c: Array)    # while dragging
@@ -55,8 +55,8 @@ func value_at(x: float) -> float:
 		"linear":
 			return x
 		"ease":
-			return Pxb.ease_inout(x)
-	return Pxb.bezier_ease(x, c)
+			return Chuckchu.ease_inout(x)
+	return Chuckchu.bezier_ease(x, c)
 
 
 func _process(delta: float) -> void:

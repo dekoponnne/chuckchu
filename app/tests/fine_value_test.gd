@@ -27,7 +27,7 @@ func _initialize() -> void:
 	var row: HBoxContainer = rot_sl.get_parent()
 	var label: Label = row.get_child(0)
 	var box: SpinBox = row.get_child(2)
-	var b: Dictionary = main.Pxb.find_bone(main.rig, "arm_l")
+	var b: Dictionary = main.Chuckchu.find_bone(main.rig, "arm_l")
 
 	rot_sl.value = 12.345
 	await process_frame

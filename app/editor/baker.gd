@@ -1,18 +1,18 @@
 ## Renders every animation frame at 1x into one sprite sheet (rows = animations) plus a JSON description.
 extends RefCounted
 
-const Pxb = preload("res://core/pxb.gd")
-const Builder = preload("res://core/pxb_builder.gd")
+const Chuckchu = preload("res://core/chuckchu.gd")
+const Builder = preload("res://core/chuckchu_builder.gd")
 const RigEdit = preload("res://editor/rig_edit.gd")
 
 
 static func _frames(rig: Dictionary, anim: Dictionary) -> int:
-	var n := Pxb.frame_count(rig, anim)
+	var n := Chuckchu.frame_count(rig, anim)
 	return n if anim["loop"] else n + 1
 
 
 static func _pose_points(rig: Dictionary, images: Dictionary, pose: Dictionary, rest_g: Dictionary) -> Array:
-	var g := Pxb.compute_globals(rig, pose["bones"])
+	var g := Chuckchu.compute_globals(rig, pose["bones"])
 	var pts: Array = []
 	for s in rig["slots"]:
 		var an: String = pose["slots"][s["name"]]["attachment"]
@@ -27,7 +27,7 @@ static func _pose_points(rig: Dictionary, images: Dictionary, pose: Dictionary, 
 			for c in [Vector2(-0.5, -0.5), Vector2(0.5, -0.5), Vector2(0.5, 0.5), Vector2(-0.5, 0.5)]:
 				pts.append(sg * (c * sz))
 		else:
-			for p in Pxb.skin_mesh(a, s["bone"], rest_g, g):
+			for p in Chuckchu.skin_mesh(a, s["bone"], rest_g, g):
 				pts.append(p)
 	return pts
 
@@ -35,7 +35,7 @@ static func _pose_points(rig: Dictionary, images: Dictionary, pose: Dictionary, 
 ## Returns a message for the user.
 static func bake(host: Node, rig: Dictionary, tex_for: Callable, images: Dictionary, out_dir: String) -> String:
 	var fps := float(rig["fps"])
-	var rest_g := Pxb.compute_globals(rig)
+	var rest_g := Chuckchu.compute_globals(rig)
 	var names: Array = rig["animations"].keys()
 	var bounds := Rect2()
 	var first := true
@@ -45,7 +45,7 @@ static func bake(host: Node, rig: Dictionary, tex_for: Callable, images: Diction
 		var nf := _frames(rig, anim)
 		max_frames = maxi(max_frames, nf)
 		for f in nf:
-			for p in _pose_points(rig, images, Pxb.sample_pose(rig, anim, f / fps), rest_g):
+			for p in _pose_points(rig, images, Chuckchu.sample_pose(rig, anim, f / fps), rest_g):
 				if first:
 					bounds = Rect2(p, Vector2.ZERO)
 					first = false
@@ -78,7 +78,7 @@ static func bake(host: Node, rig: Dictionary, tex_for: Callable, images: Diction
 		var anim: Dictionary = rig["animations"][names[row]]
 		var nf := _frames(rig, anim)
 		for f in nf:
-			b.apply_pose(Pxb.sample_pose(rig, anim, f / fps))
+			b.apply_pose(Chuckchu.sample_pose(rig, anim, f / fps))
 			await RenderingServer.frame_post_draw
 			await RenderingServer.frame_post_draw
 			var img := vp.get_texture().get_image()

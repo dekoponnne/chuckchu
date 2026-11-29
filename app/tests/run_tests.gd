@@ -2,8 +2,8 @@
 ## Also writes samples/hero/expected.json used to compare the Unity / Godot importers.
 extends SceneTree
 
-const Pxb = preload("res://core/pxb.gd")
-const Builder = preload("res://core/pxb_builder.gd")
+const Chuckchu = preload("res://core/chuckchu.gd")
+const Builder = preload("res://core/chuckchu_builder.gd")
 const RigEdit = preload("res://editor/rig_edit.gd")
 const MeshTools = preload("res://editor/mesh_tools.gd")
 
@@ -25,37 +25,37 @@ func near(a: float, b: float, eps: float = 0.001) -> bool:
 func _init() -> void:
 	var dir := ProjectSettings.globalize_path("res://").path_join("../samples/hero").simplify_path()
 	var path := dir.path_join("hero.chuckchu")
-	var rig := Pxb.load_file(path)
+	var rig := Chuckchu.load_file(path)
 	check(not rig.is_empty(), "load sample")
 
 	print("format")
-	var j1 := Pxb.to_json(rig)
-	var j2 := Pxb.to_json(Pxb.parse(j1))
+	var j1 := Chuckchu.to_json(rig)
+	var j2 := Chuckchu.to_json(Chuckchu.parse(j1))
 	check(j1 == j2, "json round trip is stable")
 	check(rig["bones"][0]["name"] == "root", "bones ordered parents first")
 
 	print("sampling")
-	var ease_v: float = Pxb.sample_keys([{"t": 0.0, "v": 0.0, "i": "ease"}, {"t": 1.0, "v": 10.0, "i": "linear"}], 0.25, 0.0)
+	var ease_v: float = Chuckchu.sample_keys([{"t": 0.0, "v": 0.0, "i": "ease"}, {"t": 1.0, "v": 10.0, "i": "linear"}], 0.25, 0.0)
 	check(near(ease_v, 1.25), "ease in-out quad at 0.25 = 1.25 (got %s)" % ease_v)
-	var step_v: float = Pxb.sample_keys([{"t": 0.0, "v": 1.0, "i": "step"}, {"t": 1.0, "v": 5.0, "i": "linear"}], 0.99, 0.0)
+	var step_v: float = Chuckchu.sample_keys([{"t": 0.0, "v": 1.0, "i": "step"}, {"t": 1.0, "v": 5.0, "i": "linear"}], 0.99, 0.0)
 	check(near(step_v, 1.0), "step holds value")
 	var idle: Dictionary = rig["animations"]["idle"]
-	var p := Pxb.sample_pose(rig, idle, 0.25)
+	var p := Chuckchu.sample_pose(rig, idle, 0.25)
 	check(near(p["bones"]["chest"]["rot"], 1.5), "idle chest rot @0.25 = 1.5 (got %s)" % p["bones"]["chest"]["rot"])
 	check(p["slots"]["head"]["attachment"] == "head", "head visible @0.25")
-	p = Pxb.sample_pose(rig, idle, 0.8)
+	p = Chuckchu.sample_pose(rig, idle, 0.8)
 	check(p["slots"]["head"]["attachment"] == "head_blink", "blink @0.8")
 	var walk: Dictionary = rig["animations"]["walk"]
-	p = Pxb.sample_pose(rig, walk, 0.1)
+	p = Chuckchu.sample_pose(rig, walk, 0.1)
 	check(near(p["bones"]["leg_l"]["rot"], 192.5), "walk stepped leg_l @0.1 -> frame 1 = 192.5 (got %s)" % p["bones"]["leg_l"]["rot"])
-	p = Pxb.sample_pose(rig, walk, 0.5)
+	p = Chuckchu.sample_pose(rig, walk, 0.5)
 	check(p["slots"]["arm_r"]["order"] == 9, "draw order key @0.5")
-	p = Pxb.sample_pose(rig, {}, 0.0)
+	p = Chuckchu.sample_pose(rig, {}, 0.0)
 	check(near(p["bones"]["hip"]["y"], -20.0), "setup pose")
-	check(Pxb.frame_count(rig, walk) == 8, "walk has 8 frames")
+	check(Chuckchu.frame_count(rig, walk) == 8, "walk has 8 frames")
 
 	print("mesh")
-	var cape: Dictionary = Pxb.find_slot(rig, "cape")["attachments"]["cape"]
+	var cape: Dictionary = Chuckchu.find_slot(rig, "cape")["attachments"]["cape"]
 	check(cape["type"] == "mesh", "cape is a mesh")
 	var ok_w := true
 	for wl in cape["weights"]:
@@ -65,17 +65,17 @@ func _init() -> void:
 		if wl.size() > 4 or not near(tot, 1.0, 0.0001):
 			ok_w = false
 	check(ok_w and cape["weights"].size() == int(cape["verts"].size() / 2.0), "weights: one list per vertex, <=4 bones, sum 1")
-	var rest := Pxb.compute_globals(rig)
-	var same := Pxb.skin_mesh(cape, "cape", rest, rest)
+	var rest := Chuckchu.compute_globals(rig)
+	var same := Chuckchu.skin_mesh(cape, "cape", rest, rest)
 	check(same[0].distance_to(Vector2(cape["verts"][0], cape["verts"][1])) < 0.001, "skinning at setup pose = rest verts")
 
 	print("ik")
-	var pb: Dictionary = Pxb.setup_pose(rig)["bones"]
+	var pb: Dictionary = Chuckchu.setup_pose(rig)["bones"]
 	var target := Vector2(-8, -24)
 	var res := RigEdit.solve_ik(rig, pb, "shin_l", target)
 	for bn in res:
 		pb[bn]["rot"] = res[bn]
-	var g := Pxb.compute_globals(rig, pb)
+	var g := Chuckchu.compute_globals(rig, pb)
 	var tip: Vector2 = (g["shin_l"] as Transform2D) * Vector2(10, 0)
 	check(tip.distance_to(target) < 0.05, "two-bone IK reaches target (dist %s)" % tip.distance_to(target))
 
@@ -86,21 +86,21 @@ func _init() -> void:
 	var poly: Polygon2D = b.att_nodes["cape"]["cape"]
 	check(poly.get_bone_count() >= 2, "cape Polygon2D has bone weights (%d bones)" % poly.get_bone_count())
 	check(b.node_paths["bone:shin_l"] == "Skeleton/root/hip/leg_l/shin_l", "bone node path")
-	b.apply_pose(Pxb.sample_pose(rig, walk, 0.5))
+	b.apply_pose(Chuckchu.sample_pose(rig, walk, 0.5))
 	check(b.att_nodes["arm_r"]["arm_r"].z_index == 9, "apply_pose sets z order")
 	root.free()
 
 	print("edit ops")
 	var r2: Dictionary = rig.duplicate(true)
 	var nn := RigEdit.rename_bone(r2, "cape", "cloak")
-	check(nn == "cloak" and r2["animations"]["walk"]["bones"].has("cloak") and Pxb.find_slot(r2, "cape")["bone"] == "cloak", "rename bone updates references")
-	var g_before := Pxb.compute_globals(r2)
+	check(nn == "cloak" and r2["animations"]["walk"]["bones"].has("cloak") and Chuckchu.find_slot(r2, "cape")["bone"] == "cloak", "rename bone updates references")
+	var g_before := Chuckchu.compute_globals(r2)
 	RigEdit.reparent_bone(r2, "arm_l", "root")
-	var g_after := Pxb.compute_globals(r2)
+	var g_after := Chuckchu.compute_globals(r2)
 	check(g_before["arm_l"].origin.distance_to(g_after["arm_l"].origin) < 0.001, "reparent keeps position")
 	RigEdit.delete_bone(r2, "cape2")
 	var still_ok := true
-	for wl in Pxb.find_slot(r2, "cape")["attachments"]["cape"]["weights"]:
+	for wl in Chuckchu.find_slot(r2, "cape")["attachments"]["cape"]["weights"]:
 		for pr in wl:
 			if pr[0] == "cape2":
 				still_ok = false
@@ -110,7 +110,7 @@ func _init() -> void:
 	var exp: Array = []
 	for an in ["idle", "walk"]:
 		for t in [0.0, 0.25, 0.4, 0.5]:
-			var pose := Pxb.sample_pose(rig, rig["animations"][an], t)
+			var pose := Chuckchu.sample_pose(rig, rig["animations"][an], t)
 			for bn in ["hip", "chest", "leg_l", "shin_l", "cape2"]:
 				var v: Dictionary = pose["bones"][bn]
 				exp.append({"anim": an, "t": t, "bone": bn, "rot": v["rot"], "x": v["x"], "y": v["y"]})

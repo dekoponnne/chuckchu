@@ -5,7 +5,7 @@
 ## Shared by the app (live preview / bake) and the Godot importer addon.
 extends RefCounted
 
-const Pxb = preload("pxb.gd")
+const Chuckchu = preload("chuckchu.gd")
 
 var root: Node2D
 var skeleton: Skeleton2D
@@ -37,7 +37,7 @@ func build(rig: Dictionary, tex_for: Callable) -> Node2D:
 		n.set_autocalculate_length_and_angle(false)
 		n.set_length(maxf(float(b["length"]), 1.0))
 		n.set_bone_angle(0.0)
-		var xf: Transform2D = Pxb.local_xf(b)
+		var xf: Transform2D = Chuckchu.local_xf(b)
 		n.rest = xf
 		n.transform = xf
 		var parent_node: Node = skeleton
@@ -67,7 +67,7 @@ func build(rig: Dictionary, tex_for: Callable) -> Node2D:
 				var sp := Sprite2D.new()
 				sp.texture = tex_for.call(a["image"])
 				sp.centered = true
-				sp.transform = Pxb.local_xf(a)
+				sp.transform = Chuckchu.local_xf(a)
 				node = sp
 				node.name = nm
 				if bone_nodes.has(s["bone"]):
@@ -124,11 +124,11 @@ func _make_mesh(a: Dictionary, tex_for: Callable) -> Polygon2D:
 	return p
 
 
-## pose from Pxb.sample_pose / setup_pose. set_rest=true also moves the bind pose (setup editing).
+## pose from Chuckchu.sample_pose / setup_pose. set_rest=true also moves the bind pose (setup editing).
 func apply_pose(pose: Dictionary, set_rest: bool = false) -> void:
 	for bn in bone_nodes:
 		if pose["bones"].has(bn):
-			var xf: Transform2D = Pxb.local_xf(pose["bones"][bn])
+			var xf: Transform2D = Chuckchu.local_xf(pose["bones"][bn])
 			var node: Bone2D = bone_nodes[bn]
 			if set_rest:
 				node.rest = xf

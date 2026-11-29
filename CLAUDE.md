@@ -1,6 +1,6 @@
 # 척추뼈 (Chuckchu)
 
-The user-facing name is 척추뼈. Project files are saved as `.chuckchu`; older `.pxb` files (same JSON) still open and import. Internal identifiers are `chuckchu` (format name, importer folders `addons/chuckchu` / `Assets/Chuckchu`, C# namespace `Chuckchu.Editor`) and `pxb` (script names like `pxb.gd`). The old name `pixelbone` is not used any more; files with `"format":"pixelbone"` still open, and engine export moves an old `addons/pixelbone` / `Assets/PixelBone` importer to the new folder. Lightweight 2D bone animation tool for pixel sprites. The app is a Godot 4.7 project in `app/`; importers are in `importers/`. The format spec is `docs/FORMAT.md`.
+The user-facing name is 척추뼈. Project files are saved as `.chuckchu`; older `.pxb` files (same JSON) still open and import. Internal identifiers are all `chuckchu`: format name, core scripts (`chuckchu.gd` loaded as `const Chuckchu`, `chuckchu_builder.gd`), importer folders `addons/chuckchu` / `Assets/Chuckchu`, C# `Chuckchu.Editor.ChuckchuImporter`. The old names `pixelbone` / `pxb` are not used any more, except that `.pxb` files and `"format":"pixelbone"` still open, and engine export migrates an old importer (`addons/pixelbone`, `Assets/PixelBone`, `pxb*.gd`, `Pxb*.cs`), keeping its .uid / .meta. Lightweight 2D bone animation tool for pixel sprites. The app is a Godot 4.7 project in `app/`; importers are in `importers/`. The format spec is `docs/FORMAT.md`.
 
 ## Making or editing animations for the user
 Read `docs/AI_GUIDE.md` first and follow it.
@@ -15,7 +15,7 @@ Godot executable (dev):
 - The packaged build has the same commands: `build/척추뼈.exe --headless -- info ...`
 
 ## Developing the tool
-- Shared core: `app/core/pxb.gd` and `pxb_builder.gd`. After changing them, run `./sync_addon.sh` to copy them into the Godot addon.
+- Shared core: `app/core/chuckchu.gd` and `chuckchu_builder.gd`. After changing them, run `./sync_addon.sh` to copy them into the Godot addon.
 - `docs/AI_GUIDE.md` and `docs/FORMAT.md` are built into the exe (`척추뼈.exe --headless -- guide` / `format`). `./sync_addon.sh` copies them to `app/docs/` (export include_filter `docs/*.md`); run it before every export after editing them. run_tests.gd fails if the copies differ.
 - The guide is embedded too: `./sync_addon.sh` copies `docs/guide.html` and `docs/img/*.png` to `app/embed/guide/` (`*.bin` + files.txt). 도움말 / F1 (`main.open_guide`) writes them to `user://guide/` and opens guide.html in the browser. Guide screenshots: `<godot> --path app --script res://tools/guide_shots.gd -- docs/img` (backs up/restores the user's recent list and view settings). Edit the guide only when the user asks.
 - The importers are embedded the same way: `./sync_addon.sh` copies them to `app/embed/importers/<engine>/<file>.txt` (export include_filter `embed/*`). 파일 > Unity / Godot 프로젝트로 내보내기 (`engine_export.gd`) finds the project root from any folder inside it, installs/updates the importer (Godot: also enables the plugin in project.godot), and writes the character to `Assets/Characters/<name>/` or `characters/<name>/`. Test: `<godot> --path app --script res://tests/engine_export_test.gd`.

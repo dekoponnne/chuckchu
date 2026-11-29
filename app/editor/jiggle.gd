@@ -10,7 +10,7 @@
 ## so baking again starts from the hand-made keys and 되돌리기 can put them back.
 extends RefCounted
 
-const Pxb = preload("res://core/pxb.gd")
+const Chuckchu = preload("res://core/chuckchu.gd")
 
 const STEP := 1.0 / 60.0
 const DEFAULT := {"stiff": 0.18, "damp": 0.12, "grav": 0.0}
@@ -70,10 +70,10 @@ class Sim:
 
 	## Advances one 1/60 s step to time t and returns pose bones with jiggled rotations.
 	func step(t: float) -> Dictionary:
-		var pose: Dictionary = Pxb.sample_pose(rig, anim, t)["bones"]
+		var pose: Dictionary = Chuckchu.sample_pose(rig, anim, t)["bones"]
 		for bn in names:
-			var g := Pxb.compute_globals(rig, pose)
-			var b := Pxb.find_bone(rig, bn)
+			var g := Chuckchu.compute_globals(rig, pose)
+			var b := Chuckchu.find_bone(rig, bn)
 			var bg: Transform2D = g[bn]
 			var pg: Transform2D = g[b["parent"]] if b["parent"] != "" and g.has(b["parent"]) else Transform2D.IDENTITY
 			var o := bg.origin
@@ -107,7 +107,7 @@ static func new_sim(rig: Dictionary, anim: Dictionary) -> Sim:
 	var names := bones_of(rig)
 	var cfg := {}
 	for bn in names:
-		cfg[bn] = settings(Pxb.find_bone(rig, bn))
+		cfg[bn] = settings(Chuckchu.find_bone(rig, bn))
 	return Sim.new(rig, anim, names, cfg)
 
 
@@ -115,7 +115,7 @@ static func new_sim(rig: Dictionary, anim: Dictionary) -> Sim:
 ## run a few laps first so the motion has settled and the last frame flows into the first.
 static func simulate(rig: Dictionary, anim: Dictionary) -> Dictionary:
 	var fps := float(rig["fps"])
-	var n := Pxb.frame_count(rig, anim)
+	var n := Chuckchu.frame_count(rig, anim)
 	var length := float(anim["length"])
 	var sim := new_sim(rig, target_anim(anim))
 	var out := {}

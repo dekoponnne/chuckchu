@@ -40,7 +40,7 @@ func _initialize() -> void:
 		await process_frame
 	var sl := _sliders(main)
 	fails += _check(sl.size() == 6, "setup: 6 sliders (X, Y, 회전, 크기 X, 크기 Y, 길이) (%d)" % sl.size())
-	var b: Dictionary = main.Pxb.find_bone(main.rig, "arm_l")
+	var b: Dictionary = main.Chuckchu.find_bone(main.rig, "arm_l")
 	var rot0: float = b["rot"]
 	var hist: int = main.history.size()
 	await _wheel(sl[2], true, false)
@@ -55,7 +55,7 @@ func _initialize() -> void:
 		root.get_texture().get_image().save_png(args[0].path_join("bone_setup.png"))
 	main.undo()
 	await process_frame
-	b = main.Pxb.find_bone(main.rig, "arm_l")
+	b = main.Chuckchu.find_bone(main.rig, "arm_l")
 	fails += _check(is_equal_approx(b["rot"], rot0), "setup: undo restores the rotation")
 
 	# --- animate mode: a slider change keys the current frame
@@ -69,9 +69,9 @@ func _initialize() -> void:
 	fails += _check(sl.size() == 5, "animate: 5 sliders (%d)" % sl.size())
 	var anim: Dictionary = main.current_anim()
 	var rot_track: Array = main.RigEdit.track(anim, "bone", "arm_l", "rot")
-	fails += _check(main.Pxb.find_key(rot_track, main.key_time()) < 0, "animate: no rotation key at frame 3 yet")
+	fails += _check(main.Chuckchu.find_key(rot_track, main.key_time()) < 0, "animate: no rotation key at frame 3 yet")
 	await _wheel(sl[2], false, true)
-	fails += _check(main.Pxb.find_key(rot_track, main.key_time()) >= 0, "animate: wheel on 회전 adds a key at frame 3")
+	fails += _check(main.Chuckchu.find_key(rot_track, main.key_time()) >= 0, "animate: wheel on 회전 adds a key at frame 3")
 	main.inspector.rebuild()
 	await process_frame
 	sl = _sliders(main)

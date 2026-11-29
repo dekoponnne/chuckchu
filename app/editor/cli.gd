@@ -8,8 +8,8 @@
 ## (render needs a window to draw, so do not pass --headless for it.)
 extends Node
 
-const Pxb = preload("res://core/pxb.gd")
-const Builder = preload("res://core/pxb_builder.gd")
+const Chuckchu = preload("res://core/chuckchu.gd")
+const Builder = preload("res://core/chuckchu_builder.gd")
 const Baker = preload("res://editor/baker.gd")
 const Ui = preload("res://editor/ui_theme.gd")
 const PreviewDraw = preload("res://editor/preview_draw.gd")
@@ -95,7 +95,7 @@ static func _dir_word(deg: float) -> String:
 
 
 static func _load(path: String) -> Dictionary:
-	var rig := Pxb.load_file(path)
+	var rig := Chuckchu.load_file(path)
 	if rig.is_empty():
 		printerr("cannot parse: " + path)
 	return rig
@@ -112,7 +112,7 @@ static func info(path: String, anim_name: String) -> int:
 	out.append("Coordinates: px, y DOWN, rot degrees, + = clockwise on screen. Keys hold ABSOLUTE local values.")
 	out.append("")
 	out.append("BONES (setup pose)   name | parent | local x,y rot len | global origin | global angle")
-	var g := Pxb.compute_globals(rig)
+	var g := Chuckchu.compute_globals(rig)
 	for b in _tree_order(rig):
 		var bg: Transform2D = g[b["name"]]
 		var ang := rad_to_deg(bg.get_rotation())
@@ -120,7 +120,7 @@ static func info(path: String, anim_name: String) -> int:
 		var p: String = b["parent"]
 		while p != "":
 			depth += 1
-			p = Pxb.find_bone(rig, p)["parent"]
+			p = Chuckchu.find_bone(rig, p)["parent"]
 		out.append("  %s%s | %s | %s,%s rot %s len %s | (%s,%s) | %s° %s" % ["  ".repeat(depth), b["name"],
 			b["parent"] if b["parent"] != "" else "-", _f(b["x"]), _f(b["y"]), _f(b["rot"]), _f(b["length"]),
 			_f(bg.origin.x), _f(bg.origin.y), _f(ang), _dir_word(ang)])
@@ -147,7 +147,7 @@ static func info(path: String, anim_name: String) -> int:
 	var fps := float(rig["fps"])
 	for an in rig["animations"]:
 		var a: Dictionary = rig["animations"][an]
-		out.append("  %s: %d frames (%ss) loop=%s stepped=%s" % [an, Pxb.frame_count(rig, a), _f(a["length"]), a["loop"], a["stepped"]])
+		out.append("  %s: %d frames (%ss) loop=%s stepped=%s" % [an, Chuckchu.frame_count(rig, a), _f(a["length"]), a["loop"], a["stepped"]])
 		for bn in a["bones"]:
 			for prop in a["bones"][bn]:
 				out.append("    %s.%s: %s" % [bn, prop, _keys_str(a["bones"][bn][prop], fps)])
@@ -159,12 +159,12 @@ static func info(path: String, anim_name: String) -> int:
 			printerr("no animation " + anim_name)
 			return 1
 		var a: Dictionary = rig["animations"][anim_name]
-		var n := Pxb.frame_count(rig, a)
+		var n := Chuckchu.frame_count(rig, a)
 		out.append("")
 		out.append("FRAMES of %s   bone: global angle / tip(x,y)" % anim_name)
 		for f in n + 1:
-			var pose := Pxb.sample_pose(rig, a, f / fps)
-			var pg := Pxb.compute_globals(rig, pose["bones"])
+			var pose := Chuckchu.sample_pose(rig, a, f / fps)
+			var pg := Chuckchu.compute_globals(rig, pose["bones"])
 			var parts := PackedStringArray()
 			for b in rig["bones"]:
 				var bg: Transform2D = pg[b["name"]]
@@ -274,7 +274,7 @@ static func validate(path: String) -> int:
 				errors.append("animation '%s' animates unknown bone '%s'" % [an, bn])
 				continue
 			for prop in a["bones"][bn]:
-				if not prop in Pxb.BONE_TRACKS:
+				if not prop in Chuckchu.BONE_TRACKS:
 					errors.append("animation '%s' bone '%s': unknown track '%s' (use rot/pos/scale/scale_x/scale_y)" % [an, bn, prop])
 					continue
 				_check_keys(an, bn, prop, a["bones"][bn][prop], length, fps, a.get("loop", true), errors, warns)
@@ -310,7 +310,7 @@ static func _check_keys(an: String, item: String, prop: String, keys: Array, len
 			return
 		var t := float(k["t"])
 		var i := str(k.get("i", "linear"))
-		if not i in Pxb.INTERPS:
+		if not i in Chuckchu.INTERPS:
 			errors.append(where + ": unknown interpolation '%s' (use linear/step/ease/curve)" % i)
 		if t < -0.0001 or t > length + 0.0001:
 			warns.append(where + ": key at %ss is outside 0..%ss" % [_f(t), _f(length)])
@@ -340,7 +340,7 @@ static func fix(path: String) -> int:
 	var rig := _load(path)
 	if rig.is_empty():
 		return 1
-	var err := Pxb.save_file(rig, path)
+	var err := Chuckchu.save_file(rig, path)
 	print("normalized: " + path if err == OK else "cannot write: " + path)
 	return 0 if err == OK else 1
 
@@ -374,7 +374,7 @@ func render(host: Node, path: String, anims: Array, out_dir: String, scale: int,
 	var images := {}
 	var textures := {}
 	for n in rig["images"]:
-		var p := Pxb.image_path(rig, n, base)
+		var p := Chuckchu.image_path(rig, n, base)
 		if p != "" and FileAccess.file_exists(p):
 			var img := Image.load_from_file(p)
 			if img:
@@ -384,13 +384,13 @@ func render(host: Node, path: String, anims: Array, out_dir: String, scale: int,
 	var tex_for := func(n: String) -> Texture2D: return textures.get(n)
 
 	var fps := float(rig["fps"])
-	var rest_g := Pxb.compute_globals(rig)
+	var rest_g := Chuckchu.compute_globals(rig)
 	var bounds := Rect2()
 	var first := true
 	for an in anims:
 		var a: Dictionary = rig["animations"][an]
 		for f in Baker._frames(rig, a):
-			for p in Baker._pose_points(rig, images, Pxb.sample_pose(rig, a, f / fps), rest_g):
+			for p in Baker._pose_points(rig, images, Chuckchu.sample_pose(rig, a, f / fps), rest_g):
 				if first:
 					bounds = Rect2(p, Vector2.ZERO)
 					first = false
@@ -441,9 +441,9 @@ func render(host: Node, path: String, anims: Array, out_dir: String, scale: int,
 		var strip := Image.create(nf * w + (nf - 1) * gap, h, false, Image.FORMAT_RGBA8)
 		strip.fill(Color.WHITE)
 		for f in nf:
-			var pose := Pxb.sample_pose(rig, a, f / fps)
+			var pose := Chuckchu.sample_pose(rig, a, f / fps)
 			b.apply_pose(pose)
-			overlay.globals = Pxb.compute_globals(rig, pose["bones"])
+			overlay.globals = Chuckchu.compute_globals(rig, pose["bones"])
 			overlay.queue_redraw()
 			label.text = "%s f%d" % [an, f]
 			await RenderingServer.frame_post_draw

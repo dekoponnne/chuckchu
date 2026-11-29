@@ -95,7 +95,7 @@ func _initialize() -> void:
 	var b: int = picks[1]
 	var ra: Dictionary = rows[a]
 	var rb: Dictionary = rows[b]
-	var n: int = main.Pxb.frame_count(main.rig, main.current_anim())
+	var n: int = main.Chuckchu.frame_count(main.rig, main.current_anim())
 	var free := 1
 	while _has(ra, free) or _has(rb, free) or _has(ra, free + 1) or _has(rb, free + 1):
 		free += 1
@@ -196,7 +196,7 @@ func _initialize() -> void:
 	# --- keys that sit between frames (made at another fps) still delete
 	var tr: Array = RigEdit.track(main.current_anim(), ra["type"], ra["name"], "rot")
 	var off_t: float = (pf + 0.3) / main.fps()
-	main.Pxb.set_key(tr, off_t, 10.0, "linear")
+	main.Chuckchu.set_key(tr, off_t, 10.0, "linear")
 	tl.sel_keys = [{"type": ra["type"], "name": ra["name"], "frame": pf}]
 	fails += _check(_has(ra, pf), "an off-grid key shows on frame %d" % pf)
 	await _key(KEY_DELETE)

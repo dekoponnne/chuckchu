@@ -11,13 +11,13 @@ const FILES := {
 	"godot": [
 		["godot/plugin.cfg.txt", "addons/chuckchu/plugin.cfg"],
 		["godot/plugin.gd.txt", "addons/chuckchu/plugin.gd"],
-		["godot/pxb.gd.txt", "addons/chuckchu/pxb.gd"],
-		["godot/pxb_builder.gd.txt", "addons/chuckchu/pxb_builder.gd"],
-		["godot/pxb_import.gd.txt", "addons/chuckchu/pxb_import.gd"],
+		["godot/chuckchu.gd.txt", "addons/chuckchu/chuckchu.gd"],
+		["godot/chuckchu_builder.gd.txt", "addons/chuckchu/chuckchu_builder.gd"],
+		["godot/chuckchu_import.gd.txt", "addons/chuckchu/chuckchu_import.gd"],
 	],
 	"unity": [
-		["unity/PxbImporter.cs.txt", "Assets/Chuckchu/Editor/PxbImporter.cs"],
-		["unity/PxbJson.cs.txt", "Assets/Chuckchu/Editor/PxbJson.cs"],
+		["unity/ChuckchuImporter.cs.txt", "Assets/Chuckchu/Editor/ChuckchuImporter.cs"],
+		["unity/ChuckchuJson.cs.txt", "Assets/Chuckchu/Editor/ChuckchuJson.cs"],
 	],
 }
 
@@ -70,6 +70,11 @@ static func install_importer(engine: String, root: String) -> String:
 ## The folder is moved (with Godot .uid / Unity .meta files, so references stay valid) instead of
 ## leaving two importers for the same file type; the old plugin entry in project.godot is renamed.
 const OLD_DIRS := {"godot": ["addons/pixelbone", "addons/chuckchu"], "unity": ["Assets/PixelBone", "Assets/Chuckchu"]}
+## [old file name, new file name] inside that folder (Unity: inside Editor/).
+const OLD_FILES := {
+	"godot": [["pxb.gd", "chuckchu.gd"], ["pxb_builder.gd", "chuckchu_builder.gd"], ["pxb_import.gd", "chuckchu_import.gd"]],
+	"unity": [["PxbImporter.cs", "ChuckchuImporter.cs"], ["PxbJson.cs", "ChuckchuJson.cs"]],
+}
 
 
 static func _move_old_importer(engine: String, root: String) -> void:
@@ -85,6 +90,20 @@ static func _move_old_importer(engine: String, root: String) -> void:
 				DirAccess.remove_absolute(old + ".meta")
 			else:
 				DirAccess.rename_absolute(old + ".meta", new + ".meta")
+	# old file names inside the folder (pxb*.gd / Pxb*.cs): drop the script, keep its .uid / .meta
+	# under the new name so Godot uids and Unity GUIDs stay the same
+	var sub := "" if engine == "godot" else "Editor"
+	var side := ".uid" if engine == "godot" else ".meta"
+	for pair in OLD_FILES[engine]:
+		var o: String = new.path_join(sub).path_join(pair[0])
+		var n: String = new.path_join(sub).path_join(pair[1])
+		if FileAccess.file_exists(o):
+			DirAccess.remove_absolute(o)
+		if FileAccess.file_exists(o + side):
+			if FileAccess.file_exists(n + side):
+				DirAccess.remove_absolute(o + side)
+			else:
+				DirAccess.rename_absolute(o + side, n + side)
 	if engine == "godot":
 		var pf := root.path_join("project.godot")
 		var text := FileAccess.get_file_as_string(pf)

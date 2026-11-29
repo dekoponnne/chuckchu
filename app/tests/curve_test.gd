@@ -3,7 +3,7 @@
 ## <godot> --path app --script res://tests/curve_test.gd [-- <out_dir>]
 extends SceneTree
 
-const Pxb = preload("res://core/pxb.gd")
+const Chuckchu = preload("res://core/chuckchu.gd")
 const RigEdit = preload("res://editor/rig_edit.gd")
 
 
@@ -19,23 +19,23 @@ func _frames(n: int) -> void:
 
 func _key(main, bone: String, prop: String, f: int) -> Dictionary:
 	var tr: Array = RigEdit.track(main.current_anim(), "bone", bone, prop)
-	var i := Pxb.find_key(tr, f / main.fps())
+	var i := Chuckchu.find_key(tr, f / main.fps())
 	return tr[i] if i >= 0 else {}
 
 
 func _initialize() -> void:
 	var fails := 0
 	# --- math
-	fails += _check(absf(Pxb.bezier_ease(0.3, [0.33, 0.33, 0.67, 0.67]) - 0.3) < 0.01, "straight bezier = linear")
-	fails += _check(Pxb.bezier_ease(0.5, [0.22, 0.61, 0.36, 1.0]) > 0.75, "ease-out is ahead at the middle (%.2f)" % Pxb.bezier_ease(0.5, [0.22, 0.61, 0.36, 1.0]))
-	fails += _check(Pxb.bezier_ease(0.5, [0.55, 0.06, 0.68, 0.19]) < 0.25, "ease-in is behind at the middle")
+	fails += _check(absf(Chuckchu.bezier_ease(0.3, [0.33, 0.33, 0.67, 0.67]) - 0.3) < 0.01, "straight bezier = linear")
+	fails += _check(Chuckchu.bezier_ease(0.5, [0.22, 0.61, 0.36, 1.0]) > 0.75, "ease-out is ahead at the middle (%.2f)" % Chuckchu.bezier_ease(0.5, [0.22, 0.61, 0.36, 1.0]))
+	fails += _check(Chuckchu.bezier_ease(0.5, [0.55, 0.06, 0.68, 0.19]) < 0.25, "ease-in is behind at the middle")
 	var peak := 0.0
 	for i in 21:
-		peak = maxf(peak, Pxb.bezier_ease(i / 20.0, [0.18, 0.89, 0.32, 1.28]))
+		peak = maxf(peak, Chuckchu.bezier_ease(i / 20.0, [0.18, 0.89, 0.32, 1.28]))
 	fails += _check(peak > 1.03, "back curve overshoots (%.2f)" % peak)
 	var keys := [{"t": 0.0, "v": 0.0, "i": "curve", "c": [0.22, 0.61, 0.36, 1.0]}, {"t": 1.0, "v": 10.0, "i": "linear"}]
-	fails += _check(Pxb.sample_keys(keys, 0.5, 0.0) > 7.5, "sampling follows the curve")
-	var norm := Pxb.normalize({"bones": [{"name": "a"}], "animations": {"x": {"length": 1.0, "bones": {"a": {"rot": [
+	fails += _check(Chuckchu.sample_keys(keys, 0.5, 0.0) > 7.5, "sampling follows the curve")
+	var norm := Chuckchu.normalize({"bones": [{"name": "a"}], "animations": {"x": {"length": 1.0, "bones": {"a": {"rot": [
 		{"t": 0.0, "v": 0.0, "i": "curve", "c": [0.1, 0.2, 0.3, 0.4]}, {"t": 0.5, "v": 1.0, "i": "curve"}]}}}}})
 	var nk: Array = norm["animations"]["x"]["bones"]["a"]["rot"]
 	fails += _check(nk[0]["i"] == "curve" and nk[0]["c"] == [0.1, 0.2, 0.3, 0.4] and nk[1]["i"] == "linear", "file loading keeps curves, a curve without points becomes linear")

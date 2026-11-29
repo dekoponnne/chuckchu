@@ -24,11 +24,11 @@ func _drag(main, by: Vector2, shift: bool) -> void:
 	var start: Vector2 = ov.drag.get("start", Vector2.ZERO)
 	var wp := Vector2(0.3, 0.2)
 	if main.sel_type == "bone":
-		wp = main.Pxb.compute_globals(main.rig)[main.sel_name].origin
+		wp = main.Chuckchu.compute_globals(main.rig)[main.sel_name].origin
 	else:
 		var s: Dictionary = main.selected_slot()
 		var a: Dictionary = s["attachments"][s["attachment"]]
-		wp = main.Pxb.compute_globals(main.rig)[s["bone"]] * Vector2(a["x"], a["y"])
+		wp = main.Chuckchu.compute_globals(main.rig)[s["bone"]] * Vector2(a["x"], a["y"])
 	ov._press(wp, shift)
 	ov._drag_move(wp + by * 0.5, shift)
 	ov._drag_move(wp + by, shift)
@@ -49,17 +49,17 @@ func _initialize() -> void:
 
 	main.select("bone", "arm_l")
 	await _drag(main, odd, false)
-	var b: Dictionary = main.Pxb.find_bone(main.rig, "arm_l")
+	var b: Dictionary = main.Chuckchu.find_bone(main.rig, "arm_l")
 	fails += _check(_frac(b["x"]) < 0.001 and _frac(b["y"]) < 0.001, "snap on: bone lands on whole pixels (%.2f, %.2f)" % [b["x"], b["y"]])
 
 	main.snap_chip.button_pressed = false
 	await _frames(1)
 	fails += _check(not main.pixel_snap, "chip turns it off")
 	await _drag(main, odd, false)
-	b = main.Pxb.find_bone(main.rig, "arm_l")
+	b = main.Chuckchu.find_bone(main.rig, "arm_l")
 	fails += _check(_frac(b["x"]) > 0.05 or _frac(b["y"]) > 0.05, "snap off: bone moves freely (%.2f, %.2f)" % [b["x"], b["y"]])
 	await _drag(main, odd, true)
-	b = main.Pxb.find_bone(main.rig, "arm_l")
+	b = main.Chuckchu.find_bone(main.rig, "arm_l")
 	fails += _check(_frac(b["x"]) < 0.001 and _frac(b["y"]) < 0.001, "snap off + Shift: snaps for that drag (%.2f, %.2f)" % [b["x"], b["y"]])
 
 	main.show_bones = false  # so the click lands on the picture, not the head bone

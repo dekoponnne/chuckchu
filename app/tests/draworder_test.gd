@@ -4,7 +4,7 @@
 ## <godot> --path app --script res://tests/draworder_test.gd [-- <out_dir>]
 extends SceneTree
 
-const Pxb = preload("res://core/pxb.gd")
+const Chuckchu = preload("res://core/chuckchu.gd")
 
 
 func _check(cond: bool, what: String) -> int:

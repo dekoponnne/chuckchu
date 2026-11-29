@@ -3,8 +3,8 @@
 @tool
 extends EditorImportPlugin
 
-const Pxb = preload("pxb.gd")
-const Builder = preload("pxb_builder.gd")
+const Chuckchu = preload("chuckchu.gd")
+const Builder = preload("chuckchu_builder.gd")
 
 
 func _get_importer_name() -> String:
@@ -62,13 +62,13 @@ func _can_import_threaded() -> bool:
 
 
 func _import(source_file: String, save_path: String, options: Dictionary, _platform_variants: Array[String], _gen_files: Array[String]) -> Error:
-	var rig := Pxb.load_file(source_file)
+	var rig := Chuckchu.load_file(source_file)
 	if rig.is_empty():
 		push_error("척추뼈: cannot read " + source_file)
 		return ERR_PARSE_ERROR
 	var base := source_file.get_base_dir()
 	var tex_for := func(image: String) -> Texture2D:
-		var p := Pxb.image_path(rig, image, base)
+		var p := Chuckchu.image_path(rig, image, base)
 		if p == "" or not ResourceLoader.exists(p):
 			push_warning("척추뼈: missing image " + p)
 			return null
@@ -126,7 +126,7 @@ func _setup_defaults(rig: Dictionary, b) -> Dictionary:
 		for bn in a["bones"]:
 			if not b.node_paths.has("bone:" + bn):
 				continue
-			var bone := Pxb.find_bone(rig, bn)
+			var bone := Chuckchu.find_bone(rig, bn)
 			for prop in a["bones"][bn]:
 				var path: String = b.node_paths["bone:" + bn]
 				match prop:
@@ -142,8 +142,8 @@ func _setup_defaults(rig: Dictionary, b) -> Dictionary:
 		for sn in a["slots"]:
 			if not b.att_nodes.has(sn):
 				continue
-			var s := Pxb.find_slot(rig, sn)
-			var idx := Pxb.slot_index(rig, sn)
+			var s := Chuckchu.find_slot(rig, sn)
+			var idx := Chuckchu.slot_index(rig, sn)
 			for att_name in b.att_nodes[sn]:
 				var path: String = b.node_paths["att:" + sn + "/" + att_name]
 				if a["slots"][sn].has("attachment"):
@@ -167,7 +167,7 @@ func _set_owner(node: Node, owner: Node) -> void:
 		_set_owner(c, owner)
 
 
-## transition per key: linear 1.0, ease -2.0 (in-out quad, same as Pxb.ease_inout), step 0.0 (hold).
+## transition per key: linear 1.0, ease -2.0 (in-out quad, same as Chuckchu.ease_inout), step 0.0 (hold).
 ## "curve" keys are linear here; _make_animation adds sampled points along the bezier.
 static func _transition(interp: String) -> float:
 	match interp:
@@ -185,7 +185,7 @@ func _make_animation(rig: Dictionary, a: Dictionary, b, fps: float) -> Animation
 	anim.loop_mode = Animation.LOOP_LINEAR if a["loop"] else Animation.LOOP_NONE
 	anim.step = 1.0 / fps
 	var stepped: bool = a["stepped"]
-	var n := Pxb.frame_count(rig, a)
+	var n := Chuckchu.frame_count(rig, a)
 
 	for bn in a["bones"]:
 		if not b.node_paths.has("bone:" + bn):
@@ -203,7 +203,7 @@ func _make_animation(rig: Dictionary, a: Dictionary, b, fps: float) -> Animation
 				var conv: Callable = out[1]
 				if stepped:
 					for f in n + 1:
-						var v = Pxb.sample_keys(keys, f / fps, keys[0]["v"])
+						var v = Chuckchu.sample_keys(keys, f / fps, keys[0]["v"])
 						anim.track_insert_key(t, f / fps, conv.call(v), 0.0)
 				else:
 					for ki in keys.size():
@@ -214,7 +214,7 @@ func _make_animation(rig: Dictionary, a: Dictionary, b, fps: float) -> Animation
 							var t1 := float(keys[ki + 1]["t"])
 							var st := float(k["t"]) + 1.0 / 60.0
 							while st < t1 - 0.004:
-								anim.track_insert_key(t, st, conv.call(Pxb.sample_keys(keys, st, k["v"])), 1.0)
+								anim.track_insert_key(t, st, conv.call(Chuckchu.sample_keys(keys, st, k["v"])), 1.0)
 								st += 1.0 / 60.0
 
 	for sn in a["slots"]:
@@ -247,7 +247,7 @@ func _discrete_keys(rig: Dictionary, a: Dictionary, keys: Array, fps: float, n: 
 	var out: Array = []
 	if a["stepped"]:
 		for f in n + 1:
-			out.append([f / fps, Pxb.sample_keys(keys, f / fps, keys[0]["v"], true)])
+			out.append([f / fps, Chuckchu.sample_keys(keys, f / fps, keys[0]["v"], true)])
 	else:
 		for k in keys:
 			out.append([float(k["t"]), k["v"]])

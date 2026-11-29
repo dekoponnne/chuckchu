@@ -5,7 +5,7 @@ var importer
 
 
 func _enter_tree() -> void:
-	importer = preload("pxb_import.gd").new()
+	importer = preload("chuckchu_import.gd").new()
 	add_import_plugin(importer)
 
 

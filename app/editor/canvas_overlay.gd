@@ -1,7 +1,7 @@
 ## Canvas gizmos (bones, selection, mesh, weights, grid) and mouse tools. Lives inside the canvas SubViewport.
 extends Node2D
 
-const Pxb = preload("res://core/pxb.gd")
+const Chuckchu = preload("res://core/chuckchu.gd")
 const RigEdit = preload("res://editor/rig_edit.gd")
 const MeshTools = preload("res://editor/mesh_tools.gd")
 const Ui = preload("res://editor/ui_theme.gd")
@@ -129,7 +129,7 @@ func _begin_drag(wp: Vector2, empty_click: bool) -> void:
 		var g: Transform2D = main.pose_g[main.sel_name]
 		drag["origin"] = g.origin
 		drag["axis_rot"] = g.get_rotation()
-		var parent: String = Pxb.find_bone(main.rig, main.sel_name)["parent"]
+		var parent: String = Chuckchu.find_bone(main.rig, main.sel_name)["parent"]
 		drag["parent_g"] = main.pose_g[parent] if parent != "" else Transform2D.IDENTITY
 	else:
 		if main.mode != "setup":
@@ -145,8 +145,8 @@ func _begin_drag(wp: Vector2, empty_click: bool) -> void:
 		drag["parent_g"] = bg
 		drag["axis_rot"] = 0.0
 		if a["type"] == "sprite":
-			drag["origin"] = (bg * Pxb.local_xf(a)).origin
-			drag["axis_rot"] = (bg * Pxb.local_xf(a)).get_rotation()
+			drag["origin"] = (bg * Chuckchu.local_xf(a)).origin
+			drag["axis_rot"] = (bg * Chuckchu.local_xf(a)).get_rotation()
 		else:
 			var c := Vector2.ZERO
 			var n := int(a["verts"].size() / 2.0)
@@ -239,10 +239,10 @@ func _drag_move(wp: Vector2, shift: bool) -> void:
 				var ar: float = drag.get("axis_rot", 0.0)
 				delta = Transform2D(0.0, origin) * Transform2D(ar, Vector2.ZERO) * Transform2D(0.0, fs, 0.0, Vector2.ZERO) * Transform2D(-ar, Vector2.ZERO) * Transform2D(0.0, -origin)
 		if a["type"] == "sprite":
-			var g0 := pg * Pxb.local_xf(a0)
+			var g0 := pg * Chuckchu.local_xf(a0)
 			var nl := pg.affine_inverse() * delta * g0
 			var vals := {}
-			Pxb.xf_to_dict(nl, vals)
+			Chuckchu.xf_to_dict(nl, vals)
 			if kind == "move" and main.pixel_snap != shift:
 				vals["x"] = snappedf(vals["x"], 0.5)
 				vals["y"] = snappedf(vals["y"], 0.5)
@@ -361,7 +361,7 @@ func _hit_attachment(wp: Vector2, s: Dictionary, a: Dictionary) -> bool:
 		if px.x < 0 or px.y < 0 or px.x >= img.get_width() or px.y >= img.get_height():
 			return false
 		return img.get_pixelv(px).a > 0.1
-	var pts := Pxb.skin_mesh(a, s["bone"], main.rest_g, main.pose_g)
+	var pts := Chuckchu.skin_mesh(a, s["bone"], main.rest_g, main.pose_g)
 	var tris: Array = a["tris"]
 	for i in range(0, tris.size() - 2, 3):
 		if Geometry2D.point_is_inside_triangle(wp, pts[tris[i]], pts[tris[i + 1]], pts[tris[i + 2]]):
@@ -454,7 +454,7 @@ func _draw_bone(b: Dictionary, px: float) -> void:
 
 
 func _draw_mesh(s: Dictionary, a: Dictionary, px: float) -> void:
-	var pts := Pxb.skin_mesh(a, s["bone"], main.rest_g, main.pose_g)
+	var pts := Chuckchu.skin_mesh(a, s["bone"], main.rest_g, main.pose_g)
 	var tris: Array = a["tris"]
 	var wire := Color(Ui.c("bone"), 0.45)
 	for i in range(0, tris.size() - 2, 3):

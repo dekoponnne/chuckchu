@@ -1,4 +1,4 @@
-## Chuckchu core: the .pxb data format, math and animation sampling.
+## Chuckchu core: the .chuckchu data format, math and animation sampling.
 ## Shared by the Chuckchu app and the Godot importer addon (copied there by tools/sync_addon).
 ## The rig is a plain Dictionary that maps 1:1 to the JSON file (see docs/FORMAT.md).
 extends RefCounted
@@ -533,7 +533,7 @@ static func set_key(keys: Array, t: float, v, interp: String = "", curve: Array 
 	keys.sort_custom(func(a, b): return a["t"] < b["t"])
 
 
-## Absolute path of an image entry, resolved against the .pxb folder.
+## Absolute path of an image entry, resolved against the .chuckchu folder.
 static func image_path(rig: Dictionary, image: String, base_dir: String) -> String:
 	var rel := str(rig["images"].get(image, ""))
 	if rel == "":

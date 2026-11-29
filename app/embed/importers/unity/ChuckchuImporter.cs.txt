@@ -15,9 +15,9 @@ using UnityEngine;
 namespace Chuckchu.Editor
 {
     [ScriptedImporter(5, new[] { "chuckchu", "pxb" })]
-    public class PxbImporter : ScriptedImporter
+    public class ChuckchuImporter : ScriptedImporter
     {
-        [Tooltip("0 = use the ppu stored in the .pxb file")]
+        [Tooltip("0 = use the ppu stored in the .chuckchu file")]
         public float pixelsPerUnitOverride = 0f;
 
         [Tooltip("Create an AnimatorController with one state per animation")]
@@ -70,7 +70,7 @@ namespace Chuckchu.Editor
 
         static float Bez(float s, float p1, float p2) { float u = 1f - s; return 3f * u * u * s * p1 + 3f * u * s * s * p2 + s * s * s; }
 
-        /// Same as Pxb.bezier_ease: CSS-style cubic-bezier(x1, y1, x2, y2), x = time, y = progress.
+        /// Same as Chuckchu.bezier_ease: CSS-style cubic-bezier(x1, y1, x2, y2), x = time, y = progress.
         static float BezierEase(float x, float[] c)
         {
             float lo = 0f, hi = 1f, s = x;
@@ -84,7 +84,7 @@ namespace Chuckchu.Editor
             return Bez(s, c[1], c[3]);
         }
 
-        /// Same rules as Pxb.sample_keys in the Chuckchu app (see docs/FORMAT.md).
+        /// Same rules as Chuckchu.sample_keys in the Chuckchu app (see docs/FORMAT.md).
         static Key Sample(List<Key> keys, float t, bool discrete)
         {
             if (t <= keys[0].t + EPS) return keys[0];
@@ -167,7 +167,7 @@ namespace Chuckchu.Editor
 
         public override void OnImportAsset(AssetImportContext ctx)
         {
-            var rig = D(PxbJson.Parse(File.ReadAllText(ctx.assetPath)));
+            var rig = D(ChuckchuJson.Parse(File.ReadAllText(ctx.assetPath)));
             string dir = Path.GetDirectoryName(ctx.assetPath).Replace('\\', '/');
             float ppu = pixelsPerUnitOverride > 0 ? pixelsPerUnitOverride : Mathf.Max(1f, F(Get(rig, "ppu")));
             float fps = Mathf.Max(1f, F(Get(rig, "fps")));
@@ -490,8 +490,8 @@ namespace Chuckchu.Editor
         }
     }
 
-    /// Sets pixel-art friendly import settings for PNGs in an "images" folder next to a .pxb file.
-    class PxbTexturePostprocessor : AssetPostprocessor
+    /// Sets pixel-art friendly import settings for PNGs in an "images" folder next to a .chuckchu file.
+    class ChuckchuTexturePostprocessor : AssetPostprocessor
     {
         void OnPreprocessTexture()
         {

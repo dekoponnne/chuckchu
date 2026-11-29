@@ -50,7 +50,7 @@ func _initialize() -> void:
 	main.color_menu.hide()
 	main._on_color_menu(4)
 	await process_frame
-	var col_ok: bool = main.Pxb.find_bone(main.rig, "hip").get("color", "") == main.Ui.ITEM_COLORS[3][1]
+	var col_ok: bool = main.Chuckchu.find_bone(main.rig, "hip").get("color", "") == main.Ui.ITEM_COLORS[3][1]
 	print("  %s  colour applied" % ("ok  " if col_ok else "FAIL"))
 	fails += 0 if col_ok else 1
 	print("ALL PASSED" if fails == 0 else "%d FAILED" % fails)

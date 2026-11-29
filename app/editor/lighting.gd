@@ -4,7 +4,7 @@
 extends Node
 
 const Ui = preload("res://editor/ui_theme.gd")
-const Pxb = preload("res://core/pxb.gd")
+const Chuckchu = preload("res://core/chuckchu.gd")
 const NormalGen = preload("res://editor/normal_gen.gd")
 const SHADER = preload("res://editor/lit_preview.gdshader")
 
@@ -145,7 +145,7 @@ func apply(builder) -> void:
 	if builder == null:
 		return
 	for sn in builder.att_nodes:
-		var slot: Dictionary = Pxb.find_slot(main.rig, sn)
+		var slot: Dictionary = Chuckchu.find_slot(main.rig, sn)
 		for an in builder.att_nodes[sn]:
 			var node: CanvasItem = builder.att_nodes[sn][an]
 			if not on:

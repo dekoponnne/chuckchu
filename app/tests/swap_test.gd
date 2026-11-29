@@ -135,8 +135,8 @@ func _initialize() -> void:
 	pk._on_confirmed()
 	await _frames(4)
 	var rig: Dictionary = main.rig
-	var slot: Dictionary = main.Pxb.find_slot(rig, dst_name)
-	fails += _check(main.Pxb.find_slot(rig, src_name).is_empty(), "%s is not its own part" % src_name)
+	var slot: Dictionary = main.Chuckchu.find_slot(rig, dst_name)
+	fails += _check(main.Chuckchu.find_slot(rig, src_name).is_empty(), "%s is not its own part" % src_name)
 	fails += _check(not slot.is_empty() and slot["attachments"].size() == 2 and slot["attachment"] == dst_name, "%s has 2 images, shows its own" % dst_name)
 	fails += _check(rig["slots"].size() == n_parts - 1, "%d parts made (%d)" % [n_parts - 1, rig["slots"].size()])
 	var src_att: Dictionary = slot["attachments"].get(src_name, {})
@@ -163,16 +163,16 @@ func _initialize() -> void:
 	key.pressed = true
 	root.push_input(key)
 	await _frames(3)
-	slot = main.Pxb.find_slot(main.rig, dst_name)
+	slot = main.Chuckchu.find_slot(main.rig, dst_name)
 	var pasted := dst_name + "_2"
 	fails += _check(slot["attachments"].has(pasted) and slot["attachments"].size() == 3, "Ctrl+V adds '%s' (once) %s" % [pasted, str(slot["attachments"].keys())])
 	fails += _check(main.history.size() == hist + 1, "one undo step")
 	if slot["attachments"].has(pasted):
-		var g: Dictionary = main.Pxb.compute_globals(main.rig)
+		var g: Dictionary = main.Chuckchu.compute_globals(main.rig)
 		var oa: Dictionary = other["attachments"][other["attachment"]]
 		var pa: Dictionary = slot["attachments"][pasted]
-		var ow: Vector2 = (g[other["bone"]] * main.Pxb.local_xf(oa)).origin
-		var pw: Vector2 = (g[slot["bone"]] * main.Pxb.local_xf(pa)).origin
+		var ow: Vector2 = (g[other["bone"]] * main.Chuckchu.local_xf(oa)).origin
+		var pw: Vector2 = (g[slot["bone"]] * main.Chuckchu.local_xf(pa)).origin
 		fails += _check(ow.distance_to(pw) < 0.01, "whole-canvas copy lands where %s is (%s vs %s)" % [other["name"], str(ow), str(pw)])
 
 	# a small copied selection is centred on the part's current image
@@ -191,7 +191,7 @@ func _initialize() -> void:
 	if btn != null:
 		btn.pressed.emit()
 		await _frames(3)
-	slot = main.Pxb.find_slot(main.rig, dst_name)
+	slot = main.Chuckchu.find_slot(main.rig, dst_name)
 	var p3 := dst_name + "_3"
 	fails += _check(slot["attachments"].has(p3) and main.images[p3].get_size() == Vector2i(6, 4), "button adds '%s' (6x4)" % p3)
 	if slot["attachments"].has(p3):

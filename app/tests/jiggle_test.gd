@@ -4,7 +4,7 @@
 ## <godot> --path app --script res://tests/jiggle_test.gd
 extends SceneTree
 
-const Pxb = preload("res://core/pxb.gd")
+const Chuckchu = preload("res://core/chuckchu.gd")
 const Jiggle = preload("res://editor/jiggle.gd")
 
 
@@ -15,7 +15,7 @@ func _check(cond: bool, what: String) -> int:
 
 ## root slides left / right, "tail" hangs down from it.
 func _rig(stiff: float, damp: float) -> Dictionary:
-	var r := Pxb.normalize({"fps": 12, "bones": [
+	var r := Chuckchu.normalize({"fps": 12, "bones": [
 		{"name": "root", "length": 8},
 		{"name": "tail", "parent": "root", "rot": 90, "length": 20, "jiggle": {"stiff": stiff, "damp": damp, "grav": 0.0}}],
 		"animations": {"move": {"length": 1.0, "loop": true, "bones": {
@@ -50,7 +50,7 @@ func _initialize() -> void:
 	Jiggle.bake(rig, anim)
 	var second: Array = anim["bones"]["tail"]["rot"].map(func(k): return k["v"])
 	fails += _check(first == second, "baking again starts from the hand-made keys (same result)")
-	var re := Pxb.normalize(JSON.parse_string(JSON.stringify(rig)))
+	var re := Chuckchu.normalize(JSON.parse_string(JSON.stringify(rig)))
 	fails += _check(re["bones"][1].has("jiggle") and re["animations"]["move"].has("jiggle_src"), "settings and kept keys survive save / load")
 	Jiggle.unbake(anim)
 	fails += _check(anim["bones"]["tail"]["rot"] == hand and not anim.has("jiggle_src"), "되돌리기 puts the hand-made keys back")
@@ -66,9 +66,9 @@ func _initialize() -> void:
 	main.set_bone_jiggle("arm_l", true)
 	await process_frame
 	var cbs: Array = main.inspector.find_children("*", "CheckBox", true, false).filter(func(c): return c.text == "흔들림 켜기")
-	fails += _check(Pxb.find_bone(main.rig, "arm_l").has("jiggle") and cbs.size() == 1 and cbs[0].button_pressed, "inspector: 흔들림 켜기 on arm_l")
+	fails += _check(Chuckchu.find_bone(main.rig, "arm_l").has("jiggle") and cbs.size() == 1 and cbs[0].button_pressed, "inspector: 흔들림 켜기 on arm_l")
 	main.set_jiggle_value("arm_l", "stiff", 0.08)
-	fails += _check(is_equal_approx(Pxb.find_bone(main.rig, "arm_l")["jiggle"]["stiff"], 0.08), "탄성 slider value stored")
+	fails += _check(is_equal_approx(Chuckchu.find_bone(main.rig, "arm_l")["jiggle"]["stiff"], 0.08), "탄성 slider value stored")
 	main.set_mode("animate")
 	main.set_animation("walk")
 	main.set_frame(0)
@@ -76,7 +76,7 @@ func _initialize() -> void:
 	var differs := false
 	for i in 40:
 		main._process(1.0 / 60.0)
-		var plain: float = Pxb.sample_pose(main.rig, main.current_anim(), main.time)["bones"]["arm_l"]["rot"]
+		var plain: float = Chuckchu.sample_pose(main.rig, main.current_anim(), main.time)["bones"]["arm_l"]["rot"]
 		if absf(main.pose["bones"]["arm_l"]["rot"] - plain) > 0.5:
 			differs = true
 	main.toggle_play()
@@ -84,7 +84,7 @@ func _initialize() -> void:
 	var n_before: int = main.current_anim()["bones"]["arm_l"]["rot"].size()
 	main._on_anim_menu(4)
 	var n_after: int = main.current_anim()["bones"]["arm_l"]["rot"].size()
-	fails += _check(n_after == main.Pxb.frame_count(main.rig, main.current_anim()) + 1 and n_after != n_before, "⋯ > 흔들림 키로 굽기 (%d -> %d keys)" % [n_before, n_after])
+	fails += _check(n_after == main.Chuckchu.frame_count(main.rig, main.current_anim()) + 1 and n_after != n_before, "⋯ > 흔들림 키로 굽기 (%d -> %d keys)" % [n_before, n_after])
 	main._on_anim_menu(5)
 	fails += _check(main.current_anim()["bones"]["arm_l"]["rot"].size() == n_before, "⋯ > 흔들림 굽기 되돌리기")
 	print("ALL PASSED" if fails == 0 else "%d FAILED" % fails)

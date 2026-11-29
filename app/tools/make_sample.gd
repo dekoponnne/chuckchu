@@ -2,7 +2,7 @@
 ## Run: godot --headless --path app --script res://tools/make_sample.gd
 extends SceneTree
 
-const Pxb = preload("res://core/pxb.gd")
+const Chuckchu = preload("res://core/chuckchu.gd")
 const RigEdit = preload("res://editor/rig_edit.gd")
 const MeshTools = preload("res://editor/mesh_tools.gd")
 
@@ -13,7 +13,7 @@ var images := {}
 func _init() -> void:
 	var out := ProjectSettings.globalize_path("res://").path_join("../samples/hero").simplify_path()
 	DirAccess.make_dir_recursive_absolute(out.path_join("images"))
-	rig = Pxb.new_rig()
+	rig = Chuckchu.new_rig()
 	rig["name"] = "hero"
 	rig["ppu"] = 16.0
 	rig["fps"] = 12.0
@@ -54,16 +54,16 @@ func _init() -> void:
 	_slot("arm_l", "arm_l", Vector2(-5.5, -28.5))
 
 	# cape -> mesh
-	var s := Pxb.find_slot(rig, "cape")
+	var s := Chuckchu.find_slot(rig, "cape")
 	var sprite: Dictionary = s["attachments"]["cape"]
-	var g := Pxb.compute_globals(rig)
+	var g := Chuckchu.compute_globals(rig)
 	var m := MeshTools.grid_mesh(images["cape"], "cape", 3, RigEdit.sprite_global(rig, s, sprite, g))
 	m["from_sprite"] = sprite.duplicate(true)
 	MeshTools.auto_weights(rig, m, MeshTools.default_weight_bones(rig, "cape"), "cape")
 	s["attachments"]["cape"] = m
 
 	# idle: smooth breathing + blink
-	var idle := Pxb.new_animation(1.0)
+	var idle := Chuckchu.new_animation(1.0)
 	_keys(idle, "hip", "pos", [[0, [0.0, -20.0]], [6, [0.0, -19.0]], [12, [0.0, -20.0]]], "ease")
 	_keys(idle, "chest", "rot", [[0, 0.0], [6, 3.0], [12, 0.0]], "ease")
 	_keys(idle, "head", "rot", [[0, 0.0], [6, -4.0], [12, 0.0]], "ease")
@@ -75,7 +75,7 @@ func _init() -> void:
 	rig["animations"]["idle"] = idle
 
 	# walk: pixel-style stepped
-	var walk := Pxb.new_animation(8 / 12.0)
+	var walk := Chuckchu.new_animation(8 / 12.0)
 	walk["stepped"] = true
 	_keys(walk, "leg_l", "rot", [[0, 205.0], [4, 155.0], [8, 205.0]], "linear")
 	_keys(walk, "leg_r", "rot", [[0, 155.0], [4, 205.0], [8, 155.0]], "linear")
@@ -90,17 +90,17 @@ func _init() -> void:
 		{"t": 0.0, "v": 1, "i": "step"}, {"t": 4 / 12.0, "v": 9, "i": "step"}])
 	rig["animations"]["walk"] = walk
 
-	rig = Pxb.normalize(rig)
+	rig = Chuckchu.normalize(rig)
 	for n in images:
 		images[n].save_png(out.path_join("images/%s.png" % n))
 		rig["images"][n] = "images/%s.png" % n
-	Pxb.save_file(rig, out.path_join("hero.chuckchu"))
+	Chuckchu.save_file(rig, out.path_join("hero.chuckchu"))
 	print("sample written: ", out)
 	quit(0)
 
 
 func _bone(n: String, parent: String, x: float, y: float, rot: float, length: float) -> void:
-	var b := Pxb.new_bone(n, parent)
+	var b := Chuckchu.new_bone(n, parent)
 	b["x"] = x
 	b["y"] = y
 	b["rot"] = rot
@@ -136,10 +136,10 @@ func _img(n: String, w: int, h: int, col: Color, face: bool = false, blink: bool
 
 
 func _slot(n: String, bone: String, center: Vector2) -> void:
-	var s := Pxb.new_slot(n, bone)
-	var g := Pxb.compute_globals(rig)
-	var a := Pxb.new_sprite_attachment(n)
-	Pxb.xf_to_dict(g[bone].affine_inverse() * Transform2D(0.0, center), a)
+	var s := Chuckchu.new_slot(n, bone)
+	var g := Chuckchu.compute_globals(rig)
+	var a := Chuckchu.new_sprite_attachment(n)
+	Chuckchu.xf_to_dict(g[bone].affine_inverse() * Transform2D(0.0, center), a)
 	for k in ["x", "y", "rot", "sx", "sy"]:
 		a[k] = snappedf(a[k], 0.001)
 	s["attachments"][n] = a
@@ -148,7 +148,7 @@ func _slot(n: String, bone: String, center: Vector2) -> void:
 
 
 func _swap(slot: String, image: String) -> void:
-	var s := Pxb.find_slot(rig, slot)
+	var s := Chuckchu.find_slot(rig, slot)
 	var a: Dictionary = s["attachments"][s["attachment"]].duplicate(true)
 	a["image"] = image
 	s["attachments"][image] = a
@@ -157,4 +157,4 @@ func _swap(slot: String, image: String) -> void:
 func _keys(anim: Dictionary, bone: String, prop: String, keys: Array, interp: String) -> void:
 	var tr := RigEdit.track(anim, "bone", bone, prop)
 	for k in keys:
-		Pxb.set_key(tr, k[0] / 12.0, k[1], interp)
+		Chuckchu.set_key(tr, k[0] / 12.0, k[1], interp)
