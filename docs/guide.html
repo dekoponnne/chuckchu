@@ -1,0 +1,558 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>척추뼈 가이드</title>
+<style>
+  /* The guide follows the app: neutral greys, one warm amber accent, 1px lines instead of shadows. */
+  :root {
+    --page: #F3F4F6; --sheet: #FFFFFF; --line: #E2E4E8; --soft: #F7F8FA;
+    --ink: #1B1D22; --text: #3A3E47; --sub: #6A707C; --mute: #9AA0AA;
+    --amber: #E9A23B; --amber-ink: #A86A10; --amber-tint: #FDF3E2;
+    --app: #3E4045; --app-line: #2B2D31;
+    --green: #2E9E6A; --red: #D4483F; --blue: #3D7BE0;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--page); color: var(--text);
+    font-family: Pretendard, "Pretendard Variable", "Malgun Gothic", "맑은 고딕", -apple-system, "Segoe UI", sans-serif;
+    font-size: 16px; line-height: 1.75; word-break: keep-all;
+  }
+  .wrap { max-width: 900px; margin: 0 auto; padding: 40px 20px 96px; }
+
+  header.hero { padding: 28px 4px 20px; }
+  .ver { font-size: 13px; color: var(--sub); letter-spacing: .02em; }
+  h1 { font-size: 38px; line-height: 1.3; color: var(--ink); margin: 10px 0 12px; letter-spacing: -0.02em; }
+  .lead { font-size: 18px; color: var(--text); margin: 0; max-width: 40em; }
+  nav.toc { display: flex; flex-wrap: wrap; gap: 6px; margin: 26px 0 6px; }
+  nav.toc a { background: var(--sheet); border: 1px solid var(--line); color: var(--text); text-decoration: none;
+              font-weight: 600; font-size: 14px; padding: 7px 12px; border-radius: 8px; }
+  nav.toc a:hover { border-color: var(--amber); color: var(--amber-ink); }
+
+  section.card { background: var(--sheet); border: 1px solid var(--line); border-radius: 12px; padding: 34px 36px 30px; margin: 18px 0; }
+  h2 { font-size: 25px; color: var(--ink); margin: 0 0 6px; letter-spacing: -0.01em; }
+  h2 + p.sub { color: var(--sub); margin: 0 0 22px; }
+  h3 { font-size: 18px; color: var(--ink); margin: 30px 0 8px; }
+  p { margin: 0 0 12px; }
+  .muted { color: var(--sub); }
+
+  .steps { list-style: none; padding: 0; margin: 0; counter-reset: step; }
+  .steps > li { position: relative; padding: 0 0 22px 46px; counter-increment: step; }
+  .steps > li::before {
+    content: counter(step); position: absolute; left: 0; top: 1px; width: 28px; height: 28px; border-radius: 6px;
+    background: var(--app); color: #fff; font-weight: 700; display: grid; place-items: center; font-size: 14px;
+  }
+  .steps > li > b:first-child { display: block; color: var(--ink); font-size: 17px; margin-bottom: 2px; }
+
+  .shot { margin: 18px 0 8px; border-radius: 8px; overflow: hidden; border: 1px solid var(--app-line); background: var(--app); }
+  .shot img { display: block; width: 100%; height: auto; }
+  .shot.px img { image-rendering: pixelated; }
+  .shot.narrow { max-width: 460px; }
+  .caption { font-size: 14px; color: var(--sub); margin: 0 0 10px; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+  .pair .shot { margin-top: 0; }
+
+  .tip { border-left: 3px solid var(--amber); background: var(--amber-tint); border-radius: 0 8px 8px 0; padding: 12px 16px; margin: 14px 0; }
+  .tip b { color: var(--amber-ink); }
+  .note { border-left: 3px solid var(--mute); background: var(--soft); border-radius: 0 8px 8px 0; padding: 12px 16px; margin: 14px 0; }
+
+  kbd { display: inline-block; min-width: 22px; padding: 0 7px; border-radius: 5px; background: var(--soft);
+        border: 1px solid var(--line); border-bottom-width: 2px; font: 600 13px/1.65 inherit; color: var(--ink); text-align: center; }
+  .ui { display: inline-block; padding: 0 8px; border-radius: 4px; font-weight: 600; font-size: 14px; line-height: 1.6;
+        background: var(--app); color: #E4E5E8; }
+  .ui.accent { background: var(--amber); color: #222326; }
+  .menu { font-weight: 600; color: var(--ink); }
+
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  th { text-align: left; font-size: 13px; color: var(--sub); font-weight: 600; padding: 8px 8px; border-bottom: 1px solid var(--line); }
+  td { padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  table.keys td:first-child { width: 40%; white-space: nowrap; }
+  table.map td:first-child { font-weight: 600; color: var(--ink); white-space: nowrap; }
+  .tablebox { overflow-x: auto; margin: 12px 0; }
+
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+  .mini { background: var(--soft); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; }
+  .mini h4 { margin: 0 0 4px; color: var(--ink); font-size: 16px; }
+  .mini p { font-size: 15px; margin: 0; }
+
+  .dia { width: 9px; height: 9px; transform: rotate(45deg); display: inline-block; border-radius: 1px; margin: 0 4px 1px 2px; }
+  pre, code { font-family: "Cascadia Mono", Consolas, monospace; font-size: 13.5px; }
+  code { background: var(--soft); border: 1px solid var(--line); padding: 0 5px; border-radius: 4px; }
+  pre { background: #24262B; color: #E4E5E8; padding: 14px 16px; border-radius: 8px; overflow-x: auto; line-height: 1.6; }
+  .sheet { image-rendering: pixelated; width: 100%; max-width: 560px; display: block; margin: 12px 0; border: 1px solid var(--line);
+           background: repeating-conic-gradient(#EEF0F3 0% 25%, #fff 0% 50%) 50% / 16px 16px; border-radius: 8px; }
+
+  /* the "how it was built" flow */
+  .flow { display: grid; grid-template-columns: 1fr auto 1.3fr auto 1fr; gap: 10px; align-items: stretch; margin: 20px 0 8px; }
+  .flow .box { border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; background: var(--soft); }
+  .flow .box.core { background: var(--app); border-color: var(--app-line); color: #E4E5E8; }
+  .flow .box.core b { color: #fff; }
+  .flow .box.core small { color: #B9BCC3; }
+  .flow .box b { display: block; color: var(--ink); font-size: 16px; }
+  .flow .box small { display: block; color: var(--sub); font-size: 14px; line-height: 1.6; margin-top: 4px; }
+  .flow .arrow { align-self: center; color: var(--mute); font-size: 20px; }
+  .origin { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 16px 0; }
+  .origin .mini h4 span { font-size: 13px; color: var(--sub); font-weight: 600; margin-left: 6px; }
+
+  footer { text-align: center; color: var(--sub); font-size: 14px; margin-top: 40px; }
+  @media (max-width: 680px) {
+    h1 { font-size: 29px; } section.card { padding: 24px 20px; }
+    .grid2, .pair, .origin { grid-template-columns: 1fr; }
+    .flow { grid-template-columns: 1fr; } .flow .arrow { transform: rotate(90deg); justify-self: center; }
+    table.keys td:first-child { white-space: normal; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <span class="ver">척추뼈 1.2 · 개인용 도구</span>
+  <h1>도트 캐릭터를 뼈대로 움직여 보세요</h1>
+  <p class="lead">척추뼈는 픽셀 스프라이트용 본 애니메이션 툴이에요. 파츠를 끌어다 놓고, 뼈대를 그리고, 프레임마다 포즈를 잡으면 돼요. 만든 캐릭터는 Unity와 Godot에서 바로 쓸 수 있어요.</p>
+  <nav class="toc">
+    <a href="#start">시작하기</a>
+    <a href="#screen">화면 둘러보기</a>
+    <a href="#art">파츠 준비</a>
+    <a href="#tutorial">10분 튜토리얼</a>
+    <a href="#outline">목록 정리하기</a>
+    <a href="#anim">애니메이션 다듬기</a>
+    <a href="#light">빛 (노멀맵)</a>
+    <a href="#export">게임에 넣기</a>
+    <a href="#made">Godot × Spine</a>
+    <a href="#ai">AI에게 맡기기</a>
+    <a href="#keys">단축키</a>
+    <a href="#faq">자주 묻는 질문</a>
+  </nav>
+</header>
+
+<section class="card" id="start">
+  <h2>시작하기</h2>
+  <p class="sub">설치는 필요 없어요. <code>척추뼈.exe</code> 하나만 있으면 돼요.</p>
+  <ol class="steps">
+    <li><b><code>척추뼈.exe</code>를 실행해요</b>
+      글꼴, 이 설명서, Unity·Godot용 임포터, AI용 설명서가 모두 exe 안에 들어 있어요. 다른 컴퓨터로 옮길 때도 exe만 복사하면 돼요.</li>
+    <li><b>그림을 넣거나 파일을 열어요</b>
+      가운데 카드 왼쪽에서 <b>이미지 불러오기</b>나 <b>파일 열기...</b>를 눌러요. 오른쪽 <b>최근 파일</b>에는 최근에 열거나 저장한 파일이 나와서, 누르면 바로 열려요(<span class="menu">파일 → 최근 파일</span>에도 있어요).
+      예제 캐릭터는 <code>samples/hero/hero.chuckchu</code>예요.</li>
+    <li><b>막히면 맨 아래를 보세요</b>
+      화면 맨 아래 상태 막대 왼쪽에 지금 할 일이 노란 글씨로 나와요. 그대로 따라가면 돼요.</li>
+  </ol>
+  <div class="shot"><img src="img/01_empty.png" alt="처음 실행한 화면"></div>
+  <p class="caption">처음 실행한 화면이에요. 오른쪽이 최근 파일 목록이에요.</p>
+</section>
+
+<section class="card" id="screen">
+  <h2>화면 둘러보기</h2>
+  <p class="sub">전문 애니메이션 툴처럼 패널이 붙어 있는 구조예요. 위치만 익히면 금방 손에 붙어요.</p>
+  <div class="shot"><img src="img/04_animate.png" alt="움직이기 모드 전체 화면"></div>
+  <div class="tablebox"><table class="map">
+    <tr><td>맨 위 막대</td><td><span class="menu">파일 · 편집 · 보기 · 도움말</span> 메뉴, 열린 파일 이름(저장 안 된 변경이 있으면 노란 점), 가운데 모드 전환 <span class="ui">조립</span> <span class="ui">움직이기</span> <span class="ui">빛</span>, 오른쪽에 되돌리기·다시 하기, <span class="ui">이미지 추가</span> <span class="ui">내보내기</span> <span class="ui accent">저장</span>.</td></tr>
+    <tr><td>왼쪽 세로 막대</td><td>도구예요. 위에서부터 회전 <kbd>R</kbd>, 이동 <kbd>G</kbd>, 크기 <kbd>S</kbd>, 본 만들기 <kbd>B</kbd>, IK <kbd>K</kbd>, 웨이트 <kbd>W</kbd>. 지금 모드에서 못 쓰는 도구는 흐리게 보여요.</td></tr>
+    <tr><td>왼쪽 목록</td><td><span class="ui">구성</span>은 본과 이미지의 부모·자식 구조, <span class="ui">그리기 순서</span>는 앞뒤 겹침 순서예요. 위쪽 <b>미리보기</b>를 켜면 이름 옆에 파츠 그림이 작게 보여요.</td></tr>
+    <tr><td>가운데 캔버스</td><td>위쪽 줄에서 격자·본·빛 보기·어니언 스킨·<b>픽셀 스냅</b>을 켜고 끄고, 확대율과 <b>화면 맞춤</b>이 있어요. <b>격자</b>를 우클릭하면 가운데 X·Y 축선과 빛 아이콘도 숨길 수 있어요.</td></tr>
+    <tr><td>아래 타임라인</td><td>움직이기 모드에서만 나와요. 애니메이션 고르기, 재생 버튼, 길이·반복·끊어서 재생, 새 키의 움직임 방식. 맨 위 줄은 <b>그리기 순서</b> 키, 본 이름 옆 <b>▸</b>를 누르면 위치·회전·크기 줄로 펼쳐져요.</td></tr>
+    <tr><td>오른쪽 속성</td><td>고른 본이나 이미지의 값이에요. 아무것도 안 고르면 캐릭터 전체 설정(FPS, PPU)이 나와요.</td></tr>
+    <tr><td>맨 아래 상태 막대</td><td>왼쪽은 다음 할 일, 오른쪽은 지금 도구 설명과 본·이미지 개수.</td></tr>
+  </table></div>
+
+  <h3>색 테마 바꾸기</h3>
+  <p>기본은 그림 색을 정확하게 볼 수 있는 <b>중간 회색</b>이에요. <span class="menu">보기 → 색 테마</span>에서 어두운 <b>흑연</b>이나 밝은 <b>제도판</b>으로 바꿀 수 있고, 다음에 켤 때도 그대로 열려요.</p>
+  <div class="grid2" style="grid-template-columns: 1fr 1fr 1fr">
+    <div><div class="shot" style="margin:0"><img src="img/theme_mid.png" alt="중간 회색 테마"></div><p class="caption">중간 회색 (기본)</p></div>
+    <div><div class="shot" style="margin:0"><img src="img/theme_graphite.png" alt="흑연 테마"></div><p class="caption">흑연</p></div>
+    <div><div class="shot" style="margin:0"><img src="img/theme_drafting.png" alt="제도판 테마"></div><p class="caption">제도판</p></div>
+  </div>
+  <p class="muted">글꼴은 도트 글꼴 <b>갈무리 모노 11</b>(Galmuri Mono 11)이 프로그램 안에 들어 있어서, 다른 컴퓨터에 설치하지 않아도 그대로 보여요.</p>
+  <div class="pair">
+    <div><div class="shot px" style="margin:0"><img src="img/grid_menu.png" alt="격자 우클릭 메뉴"></div><p class="caption">격자 우클릭: 축선과 빛 아이콘 켜고 끄기. 빛 모드에서는 빛 아이콘이 항상 보여요.</p></div>
+    <div><p style="margin-top:0"><b>픽셀 스냅</b>을 켜 두면 이동(<kbd>G</kbd>)할 때 본은 1px, 파츠는 0.5px 단위로 딱딱 맞춰져요(홀수 크기 그림도 격자에 맞게). 끄면 자유롭게 움직이고, 드래그 중 <kbd>Shift</kbd>를 누르면 그 한 번만 반대로 동작해요.</p></div>
+  </div>
+</section>
+
+<section class="card" id="art">
+  <h2>파츠 이미지 준비하기</h2>
+  <p class="sub">그림만 잘 나눠 두면 나머지는 쉬워요.</p>
+  <div class="grid2">
+    <div class="mini"><h4>Aseprite 파일 그대로</h4>
+      <p>몸통·머리·팔·다리를 레이어로 나눠 그린 <code>.aseprite</code> 파일을 그대로 넣으면 돼요. 레이어 하나가 파츠 하나가 돼요. PNG로 할 땐 캔버스 크기 그대로 레이어마다 저장하세요.</p></div>
+    <div class="mini"><h4>위치는 알아서 맞춰져요</h4>
+      <p>투명한 여백은 잘라내고, 원래 캔버스에서의 위치 그대로 겹쳐 놓아 줘요. 레이어 순서도 Aseprite와 같아요(위 레이어가 앞).</p></div>
+    <div class="mini"><h4>Aseprite에서 고치면 바로 반영</h4>
+      <p>가져온 뒤에도 원본과 연결돼 있어요. Aseprite에서 고쳐 저장하면 1초 안에 척추뼈에도 바뀌어요. 그림이 커지거나 옮겨져도 위치를 맞춰 주고, 애니메이션은 그대로예요.</p></div>
+    <div class="mini"><h4>관절은 살짝 겹치게</h4>
+      <p>팔이 돌아가면 어깨에 틈이 보일 수 있어요. 관절을 1~2px 더 그려서 몸통 아래로 숨겨 두면 깔끔해요.</p></div>
+    <div class="mini"><h4>휘는 부분은 따로</h4>
+      <p>망토·꼬리·머리카락처럼 휘어야 하는 부분은 별도 파츠로 그리세요. 나중에 메시로 바꿔 부드럽게 휘게 만들 수 있어요.</p></div>
+    <div class="mini"><h4>SVG(벡터)도 넣을 수 있어요</h4>
+      <p><code>.svg</code> 파일도 PNG처럼 끌어다 놓으면 돼요. 들어올 때 SVG 1단위 = 1픽셀로 도트 이미지가 돼요. SVG 파일을 고쳐 저장하면 자동으로 다시 들어와요. 가장자리는 부드럽게(반투명) 처리돼서, 또렷한 도트가 필요하면 PNG나 Aseprite가 더 나아요.</p></div>
+    <div class="mini"><h4>바꿔 낄 그림</h4>
+      <p>눈 감은 얼굴, 들어 올린 발처럼 중간에 바꿀 그림도 다른 레이어로 그려 두세요. Aseprite 레이어 고르기 창에서 그 레이어를 <b>원래 파츠 레이어 위로 끌어다 놓으면</b> 그 파츠의 교체용 이미지로 묶여요. 잘못 묶었으면 체크를 풀거나, 끄는 동안 위에 생기는 칸에 놓으면 풀려요.</p></div>
+    <div class="mini"><h4>클립보드로 바로 넣기</h4>
+      <p>Aseprite에서 그림을 <kbd>Ctrl</kbd>+<kbd>C</kbd>하고, 척추뼈에서 파츠를 고른 뒤 <b>교체용 이미지 클립보드에서 붙여넣기</b>(또는 <kbd>Ctrl</kbd>+<kbd>V</kbd>)를 누르면 <code>파츠이름_2</code>로 들어가요. 캔버스 전체를 복사하면 레이어 위치 그대로, 일부만 복사하면 지금 그림 가운데에 놓여요.</p></div>
+  </div>
+</section>
+
+<section class="card" id="tutorial">
+  <h2>10분 튜토리얼</h2>
+  <p class="sub">걷는 캐릭터를 처음부터 만들어 볼게요.</p>
+
+  <h3>조립</h3>
+  <ol class="steps">
+    <li><b>파츠를 끌어다 놓기</b>
+      <code>.aseprite</code> 파일(또는 PNG·SVG들)을 창에 끌어다 놓아요. 버튼으로 하려면 위의 <span class="ui">이미지 추가</span>를 누르세요.
+      Aseprite 파일이면 가져올 레이어를 고르는 창이 떠요. 숨긴 레이어와 배경 레이어는 처음에 꺼져 있고, 그룹을 체크하면 안의 레이어가 한꺼번에 선택돼요.
+      <div class="shot narrow"><img src="img/05_aseprite.png" alt="Aseprite 레이어 고르기 창"></div>
+      <code>body_n</code>처럼 <b>이름_n / 이름_m</b> 레이어는 파츠가 아니라 그 파츠의 노멀맵·라이트 마스크로 연결돼요(아래 빛 단원).
+      가져오면 <code>root</code> 본이 생기고 모든 이미지가 거기에 붙어요.</li>
+    <li><b>뼈대 그리기</b>
+      왼쪽 막대에서 본 만들기(<kbd>B</kbd>)를 고르고, 골반에서 가슴 쪽으로 드래그하세요.
+      방금 만든 본이 선택된 채로 다시 드래그하면 그 본의 <b>자식</b>으로 이어져요. 몸통 → 머리, 몸통 → 팔, 골반 → 허벅지 → 정강이 순서로 그리면 돼요.
+      <div class="tip"><b>팁</b> 다른 본에서 가지를 치고 싶으면 그 본을 먼저 클릭해서 고른 뒤 그리세요. 왼쪽 <b>구성</b> 목록에서 골라도 돼요.</div></li>
+    <li><b>이미지를 본에 연결하기</b>
+      빈 곳을 클릭해 선택을 풀면 오른쪽에 <span class="ui accent">모든 이미지를 가까운 본에 연결</span>이 보여요. 누르면 각 이미지가 가장 가까운 본에 붙어요.
+      잘못 붙은 이미지는 고른 뒤 오른쪽 <b>붙을 본</b>을 바꾸면 돼요.</li>
+    <li><b>그리기 순서 맞추기</b>
+      왼쪽 <span class="ui">그리기 순서</span> 탭에서 항목을 <b>끌어서</b> 원하는 자리에 놓으세요. 위에 있을수록 앞에 그려져요. 자세한 건 <a href="#outline">목록 정리하기</a>에 있어요.</li>
+  </ol>
+  <div class="shot"><img src="img/02_setup.png" alt="조립 모드"></div>
+  <p class="caption">조립 모드. 본을 고르면 오른쪽에서 이름·부모·위치·회전·크기·길이를 고칠 수 있어요.</p>
+
+  <div class="tip"><b>슬라이더로 다듬기</b> 본이나 이미지를 고르면 오른쪽의 위치·회전·크기(본은 길이까지)가 슬라이더로 나와요. 값은 0.01 단위까지 기억해요.
+    <b>항목 이름(X, 회전…)을 좌우로 끌면</b> Unity처럼 소수점까지 세밀하게 바뀌어요(<kbd>Shift</kbd> 크게, <kbd>Alt</kbd> 더 세밀하게). 슬라이더 위 휠은 한 칸씩(<kbd>Shift</kbd>+휠은 10칸씩), 정확한 값은 숫자 칸에 입력해요. 크기를 -1로 하면 좌우·상하가 뒤집혀요.</div>
+  <div class="tip"><b>한 축만 늘이기</b> 크기 도구(<kbd>S</kbd>)에서 <kbd>Ctrl</kbd>을 누른 채 끌면, 처음 끄는 방향에 따라 본 방향(크기 X)이나 그 수직(크기 Y) 한 축만 바뀌어요.</div>
+
+  <h3>휘는 망토 만들기 (선택)</h3>
+  <ol class="steps">
+    <li><b>메시로 바꾸기</b>
+      망토 이미지를 고르고 오른쪽 <span class="ui">메시로 변환</span>을 눌러요. 격자(px)가 작을수록 부드럽게 휘어요. 도트 그림이라면 3~4px이 적당해요.
+      망토 안에 본을 2~3개 사슬로 그려 두면 더 자연스럽게 휘어요.</li>
+    <li><b>웨이트 칠하기</b>
+      웨이트(<kbd>W</kbd>) 도구를 고르고 오른쪽에서 <b>칠할 본</b>을 정한 뒤 캔버스를 문질러요.
+      <b style="color:var(--red)">빨강</b>은 그 본을 100% 따라가고 <b style="color:var(--blue)">파랑</b>은 따라가지 않아요. <kbd>Shift</kbd>+드래그로 빼요.
+      처음에는 <span class="ui">자동 웨이트</span>만으로도 충분한 경우가 많아요.</li>
+  </ol>
+  <div class="shot"><img src="img/03_weights.png" alt="웨이트 칠하기"></div>
+  <p class="caption">웨이트 칠하기. 점 색이 고른 본을 얼마나 따라가는지 보여 줘요.</p>
+
+  <h3>움직이기</h3>
+  <ol class="steps">
+    <li><b>움직이기 모드로 가기</b>
+      위의 <span class="ui">움직이기</span>를 누르거나 <kbd>Tab</kbd>. 아래에 타임라인이 나타나고 <code>idle</code> 애니메이션이 하나 생겨요.
+      애니메이션 이름 옆 <span class="ui">⋯</span> 버튼에 <b>새 애니메이션 · 복제 · 이름 바꾸기 · 삭제</b>가 있어요.</li>
+    <li><b>길이와 재생 방식 정하기</b>
+      <b>길이</b> 칸에서 프레임 수를 정해요(12fps라면 12프레임 = 1초). 걷기처럼 계속 도는 동작은 <b>반복</b>을,
+      도트 느낌으로 뚝뚝 끊기게 하려면 <b>끊어서 재생</b>을 켜요.</li>
+    <li><b>포즈 잡기 = 키 만들기</b>
+      타임라인에서 0프레임을 클릭하고, 캔버스에서 본을 드래그해 돌려요. 그 순간 그 프레임에 <b>키(◆)</b>가 생겨요.
+      4프레임으로 옮겨 다른 포즈를 잡고, 마지막 프레임에 0프레임과 같은 포즈를 잡으면 자연스럽게 반복돼요.
+      오른쪽 슬라이더로 돌려도 키가 생기고, 키가 있는 값은 숫자 칸 왼쪽에 노란 막대가 붙어요.
+      <div class="tip"><b>팁</b> 키를 아무것도 고르지 않고 <kbd>Ctrl</kbd>+<kbd>C</kbd>를 누르면 그 프레임의 키 전체가 복사돼요. 마지막 프레임으로 가서 <kbd>Ctrl</kbd>+<kbd>V</kbd>하면 포즈가 통째로 옮겨져요. 키를 골라서 다루는 법은 <a href="#anim">애니메이션 다듬기</a>에 있어요.</div></li>
+    <li><b>팔·다리는 IK로</b>
+      IK(<kbd>K</kbd>) 도구로 정강이나 팔뚝을 끌면 허벅지·윗팔까지 같이 돌아가서 발끝을 원하는 곳에 딱 놓을 수 있어요.</li>
+    <li><b>움직임 느낌 바꾸기</b>
+      키를 우클릭해 움직이는 방식을 골라요.
+      <i class="dia" style="background:var(--amber)"></i>직선 일정한 속도,
+      <i class="dia" style="background:#6FD3A8"></i>부드럽게 천천히 출발·도착,
+      <i class="dia" style="background:#C3A2FF"></i>곡선 천천히 시작·천천히 멈춤·튕김이나 직접 그린 곡선,
+      <i class="dia" style="background:#F07F6D"></i>계단 다음 키까지 멈춤.
+      새로 만드는 키의 기본값은 타임라인 오른쪽 <b>새 키</b>에서 정해요. 곡선은 <a href="#anim">애니메이션 다듬기</a>에서 자세히 다뤄요.</li>
+    <li><b>재생해 보기</b>
+      재생 버튼이나 <kbd>Space</kbd>. <kbd>Z</kbd> / <kbd>X</kbd>로 한 프레임씩 앞뒤로 넘겨 보세요. 캔버스 위 <b>어니언 스킨</b>을 켜면 앞(초록)·뒤(빨강) 프레임이 비쳐 보여서 동작을 다듬기 좋아요.</li>
+    <li><b>눈 깜빡임 같은 그림 교체</b>
+      조립 모드에서 얼굴 이미지를 고르고 <span class="ui">교체용 이미지 추가</span>로 눈 감은 그림을 넣어요.
+      움직이기 모드에서 원하는 프레임을 고른 뒤 오른쪽 <b>보일 이미지</b>를 바꾸면 그 프레임에 교체 키가 생겨요.</li>
+  </ol>
+  <div class="shot"><img src="img/04_animate.png" alt="움직이기 모드"></div>
+  <p class="caption">움직이기 모드. 세로선과 번호표가 지금 프레임이고, 어두운 칸은 애니메이션 길이를 넘어선 부분이에요.</p>
+
+  <div class="note"><b>실수해도 괜찮아요.</b> <kbd>Ctrl</kbd>+<kbd>Z</kbd>로 언제든 되돌릴 수 있어요. 저장은 <span class="ui accent">저장</span>(<kbd>Ctrl</kbd>+<kbd>S</kbd>).</div>
+</section>
+
+<section class="card" id="outline">
+  <h2>목록 정리하기</h2>
+  <p class="sub">파츠가 많아지면 이름을 정리하고, 색으로 묶고, 잠깐 숨기고, 끌어서 순서를 바꿔요.</p>
+
+  <div class="pair">
+    <div>
+      <h3 style="margin-top:0">우클릭 메뉴 · 이름 바꾸기 · 지우기</h3>
+      <p>구성 목록에서 항목을 <b>우클릭</b>하면 <b>이름 바꾸기 · 지우기 · 색</b>이 나와요. 이름은 더블클릭이나 <kbd>F2</kbd>로도 그 자리에서 바꿀 수 있고, 애니메이션 키와 웨이트가 새 이름을 그대로 따라가요.
+        본을 지우면 그 아래 본과 이미지는 부모 본으로 옮겨져요. 본은 파란 글씨, 이미지는 기본 글씨라 한눈에 구분돼요.</p>
+      <h3>끌어서 부모 바꾸기 (조립 모드)</h3>
+      <p>항목을 끌어서 본 <b>위에</b> 놓으면 그 본의 하위로 들어가고, 줄과 줄 <b>사이</b>에 놓으면 그 줄과 같은 단계가 돼요. 목록 아래 빈 곳에 놓으면 본은 맨 위 단계로 빠져요. 화면 속 위치는 그대로예요.</p>
+    </div>
+    <div>
+      <div class="shot px"><img src="img/outline_menu.png" alt="구성 목록 우클릭 메뉴"></div>
+    </div>
+  </div>
+
+  <div class="pair">
+    <div>
+      <h3 style="margin-top:0">색 넣기</h3>
+      <p>구성 목록에서 항목을 <b>우클릭</b>하거나, 오른쪽 속성의 <b>목록 색</b>에서 색을 골라요.
+        색을 넣은 줄이 칠해지고, 그 아래 항목들 왼쪽에 같은 색 띠가 이어져서 어디까지가 한 묶음인지 바로 보여요. 접기 버튼(V)도 색 띠 위에 흰색으로 있어요.</p>
+      <div class="shot px"><img src="img/list_colors.png" alt="색을 넣은 구성 목록"></div>
+      <p class="caption">hip(초록) 아래에 arm_l(보라)이 겹쳐 있어요.</p>
+    </div>
+    <div>
+      <h3 style="margin-top:0">보이기 · 숨기기</h3>
+      <p>줄 오른쪽 끝 <b>눈 버튼</b>을 누르면 그 파츠가 캔버스에서 숨겨져요. 본의 눈을 누르면 그 아래 파츠가 모두 숨겨져요. 숨긴 파츠는 클릭되지 않아서 뒤에 있는 파츠를 고르기 쉬워요.</p>
+      <div class="shot px"><img src="img/list_eye.png" alt="눈 버튼으로 숨긴 항목"></div>
+      <p class="caption">body와 leg_l을 숨긴 모습. 흐린 글씨와 감은 눈으로 표시돼요.</p>
+    </div>
+  </div>
+  <div class="pair">
+    <div><div class="shot px narrow"><img src="img/outline_preview.png" alt="미리보기를 켠 구성 목록"></div></div>
+    <div><h3 style="margin-top:0">미리보기</h3><p>목록 위쪽 <b>미리보기</b>를 켜면 이름 옆에 파츠 그림이 작게 나오고 줄 간격이 조금 넓어져요. 켜고 끈 상태는 다음에도 그대로예요.</p></div>
+  </div>
+  <div class="note">숨기기와 색은 편집할 때만 쓰는 표시예요. 내보내기와 스프라이트시트에는 모든 파츠가 그대로 들어가요. 둘 다 파일에 저장되고, 숨기기는 되돌리기(<kbd>Ctrl</kbd>+<kbd>Z</kbd>)에 섞이지 않아요.</div>
+
+  <h3>그리기 순서 끌어서 바꾸기</h3>
+  <p><span class="ui">그리기 순서</span> 탭에서 항목을 누른 채 끌면, 다른 줄들이 비켜서 놓일 자리가 비어요. 손을 떼면 그 자리에 들어가요. 목록이 길면 위·아래 끝으로 끌 때 저절로 스크롤돼요.</p>
+  <div class="shot px narrow"><img src="img/order_drag.png" alt="그리기 순서를 끄는 중"></div>
+  <p class="caption">맨 아래 cape를 맨 위로 끌고 있어요. 테두리 친 자리가 놓일 곳이에요.</p>
+</section>
+
+<section class="card" id="anim">
+  <h2>애니메이션 다듬기</h2>
+  <p class="sub">키를 골라 옮기고, 움직임 곡선을 만지고, 크기와 그리기 순서까지 키로 다뤄요. 출렁이는 부분은 흔들림으로 자동 계산해요. Spine에 익숙하다면 같은 방식이에요.</p>
+
+  <h3>키 고르기 · 옮기기 · 복사</h3>
+  <ul>
+    <li>키를 클릭하면 선택, <kbd>Shift</kbd>/<kbd>Ctrl</kbd>+클릭으로 여러 개를 더하거나 빼요. 빈 칸을 드래그하면 사각형 안의 키가 모두 선택돼요.</li>
+    <li>고른 키를 끌면 한꺼번에 옮겨지고, <kbd>Ctrl</kbd>을 누른 채 끌면 복사돼요.</li>
+    <li><kbd>Ctrl</kbd>+<kbd>C</kbd> / <kbd>Ctrl</kbd>+<kbd>V</kbd>는 고른 키를 복사해서 <b>재생 위치</b>에 붙여넣어요(간격 유지). <kbd>Delete</kbd>는 고른 키를 지워요.</li>
+    <li>재생 위치를 끌어 옮기려면 맨 위 프레임 숫자 줄을 끌어요.</li>
+  </ul>
+
+  <h3>움직임 곡선 (Spine의 그래프)</h3>
+  <div class="pair">
+    <div><div class="shot px"><img src="img/curve_editor.png" alt="움직임 곡선 편집기"></div></div>
+    <div><p style="margin-top:0">키를 고르면 오른쪽 아래 <b>움직임 곡선</b>에서 그 키부터 다음 키까지 어떻게 움직일지 정해요.</p>
+      <ul>
+        <li>프리셋: 직선 · 부드럽게 · <b>천천히 시작</b>(낙하) · <b>천천히 멈춤</b>(점프 상승) · <b>튕김</b>(착지, 휘두르기 끝) · 계단</li>
+        <li>곡선 상자의 동그란 손잡이 두 개를 끌면 모양을 직접 바꿔요. 가로는 시간, 세로는 진행. 위로 넘치게 하면 지나쳤다 돌아와요.</li>
+        <li>오른쪽 막대의 점이 반복해서 움직이며 속도감을 미리 보여줘요.</li>
+        <li>키 사이가 비어 있어야 곡선 효과가 보여요. 매 프레임마다 키가 있으면 차이가 안 나요.</li>
+      </ul></div>
+  </div>
+
+  <h3>크기 X·Y 따로 · 속성별 줄</h3>
+  <div class="shot px"><img src="img/timeline_rows.png" alt="펼친 본의 속성 줄과 그리기 순서 줄"></div>
+  <p class="caption">hip을 펼친 모습. 위치·크기 X·크기 Y 키가 줄마다 따로 있고, 맨 위는 그리기 순서 줄이에요.</p>
+  <p>본 이름 옆 <b>▸</b>를 누르면 위치·회전·크기 줄로 펼쳐져서, 한 속성의 키만 골라 옮기고 곡선을 줄 수 있어요.
+    오른쪽 속성의 <b>크기 X·Y 키 따로</b>를 켜면 크기가 X와 Y 두 줄로 나뉘어서, 납작해지는 타이밍과 넓어지는 타이밍을 다르게 줄 수 있어요(젤리처럼 출렁이는 느낌). 끄면 다시 한 줄로 합쳐요.</p>
+
+  <h3>그리기 순서 키</h3>
+  <div class="pair">
+    <div><p style="margin-top:0">움직이기 모드에서 왼쪽 <span class="ui">그리기 순서</span> 탭의 순서를 바꾸면(끌기, 앞으로/뒤로), 그 프레임에 <b>그리기 순서 키</b>가 생겨요. 팔을 휘두를 때 몸 뒤에서 앞으로 넘어오게 하는 식으로 써요.</p>
+      <ul>
+        <li>순서는 다음 순서 키까지 그대로 유지돼요(항상 계단).</li>
+        <li>타임라인 맨 위 <b>그리기 순서</b> 줄에서 키를 옮기고 지울 수 있어요.</li>
+        <li>조립 모드에서 바꾸면 기본 순서가 바뀌어요.</li>
+      </ul></div>
+    <div><div class="shot px narrow"><img src="img/order_anim.png" alt="움직이기 모드의 그리기 순서"></div></div>
+  </div>
+
+  <h3>흔들림 (출렁이는 본)</h3>
+  <div class="pair">
+    <div><p style="margin-top:0">망토·머리카락·꼬리·귀·팔처럼 몸을 따라 <b>한 박자 늦게 출렁이는</b> 부분은 키를 하나하나 찍지 않아도 돼요. 본에 흔들림을 켜면 척추뼈가 스프링처럼 계산해 줘요.</p>
+      <ol class="steps">
+        <li><b>흔들림 켜기</b>
+          조립 모드에서 본을 고르고 오른쪽 <b>흔들림 켜기</b>를 체크해요.
+          <b>탄성</b>이 낮을수록 느슨하게 늦게 따라오고, <b>감쇠</b>가 낮을수록 오래 출렁이고, <b>중력</b>을 올리면 아래로 처져요.</li>
+        <li><b>재생하면서 보기</b>
+          움직이기 모드에서 재생하면 흔들림이 바로 보여요. 타임라인 위 <b>흔들림</b> 체크로 미리보기를 켜고 꺼요.</li>
+        <li><b>키로 굽기</b>
+          마음에 들면 애니메이션 이름 옆 <span class="ui">⋯</span> → <b>흔들림 키로 굽기</b>. 흔들림이 회전 키(프레임마다 하나)로 바뀌어서 Unity·Godot·스프라이트시트에 그대로 들어가요. 반복 애니메이션은 흔들림이 자리 잡은 뒤의 한 바퀴를 구워서 처음과 끝이 이어져요.</li>
+        <li><b>고치고 다시 굽기</b>
+          손으로 만든 원래 키는 따로 보관돼요. <span class="ui">⋯</span> → <b>흔들림 굽기 되돌리기</b>로 돌아가서 동작을 고친 뒤 다시 구우면 돼요. 다시 구우면 언제나 원래 키를 기준으로 새로 계산해요.</li>
+      </ol></div>
+    <div><div class="shot px narrow"><img src="img/jiggle.png" alt="흔들림 설정"></div>
+      <p class="caption">본의 흔들림 설정.</p></div>
+  </div>
+  <div class="tip"><b>망토처럼 휘는 부분은</b> 메시 안에 본을 2~4개 사슬로 넣고 그 본들에 흔들림을 켜세요. 본이 출렁이면 웨이트를 따라 그림도 부드럽게 휘어요. 굽기 전에는 재생할 때만 흔들리고, 게임에 들어가는 건 구운 키예요.</div>
+</section>
+
+<section class="card" id="light">
+  <h2>빛 — 노멀맵 (선택)</h2>
+  <p class="sub">게임 속 조명이 캐릭터를 입체적으로 비추게 하고 싶을 때만 쓰면 돼요.</p>
+  <ol class="steps">
+    <li><b>노멀맵 켜기</b>
+      위의 <span class="ui">빛</span>을 누르고 오른쪽 <b>노멀맵 사용</b>을 체크하면, 모든 파츠의 노멀맵과 라이트 마스크가 자동으로 만들어져요.
+      같은 색으로 이어진 픽셀을 한 면으로 보고 각지게 방향을 정해서, 도트 느낌이 뭉개지지 않아요.</li>
+    <li><b>빛 비춰 보기</b>
+      캔버스의 해(☀)를 끌어서 빛을 옮겨 보세요. <b>빛이 마우스 따라가기</b>를 켜면 더 편해요. <b>보기</b>에서 노멀맵이나 마스크만 따로 볼 수도 있어요.</li>
+    <li><b>슬라이더로 빛 조절하기</b>
+      세기·범위·높이·환경광·마스크 반영은 슬라이더로 조절해요. 슬라이더 위에서 <b>마우스 휠</b>을 굴리면 한 칸씩, <kbd>Shift</kbd>+휠이면 크게 바뀌어요. 정확한 값은 옆 숫자 칸에 입력해도 돼요.
+      <div class="shot px narrow"><img src="img/sliders.png" alt="미리보기 빛 슬라이더"></div></li>
+    <li><b>파츠별로 다듬기</b>
+      파츠를 클릭하면 그 파츠의 노멀맵 설정이 열려요. 프리셋(캐릭터·물체·건물·지형)과 형태 강도, 면 나누기 등을 바꾸면 바로 다시 만들어져요. 평평해야 하는 파츠는 <b>끄기</b>로 두세요.</li>
+    <li><b>마음에 안 들면 Aseprite에서 직접</b>
+      Aseprite에 <code>body_n</code>(노멀맵), <code>body_m</code>(라이트 마스크)처럼 <b>파츠 이름 + _n / _m</b> 레이어를 그려 두면 그 파츠의 맵으로 자동 연결되고, 저장하면 바로 바뀌어요.</li>
+    <li><b>움직이면서 확인</b>
+      조립이나 움직이기 모드에서도 캔버스 위 <b>빛 보기</b>를 켜면 조명을 받은 채로 작업할 수 있어요.</li>
+  </ol>
+  <div class="shot"><img src="img/06_light.png" alt="빛 모드"></div>
+  <p class="caption">빛 모드. 해(☀)를 왼쪽 위에 두고 비춘 모습이에요.</p>
+  <div class="tip"><b>게임에서는</b> 노멀맵은 <code>이름_n.png</code>, 라이트 마스크는 <code>이름_m.png</code>로 함께 내보내져요. Godot은 CanvasTexture로 자동 연결되고(PointLight2D로 비추면 돼요), Unity는 스프라이트 보조 텍스처 <code>_NormalMap</code> / <code>_LightMask</code>로 붙어요. Unity 2D 조명(URP 2D)은 <code>_NormalMap</code>을 바로 써요.</div>
+  <p class="muted" style="font-size:13px">노멀맵 생성 방식은 Pixel Art Lighter (MIT, © Red Hat Sprite)에서 가져왔어요. 자세한 내용은 THIRD_PARTY_NOTICES.md.</p>
+</section>
+
+<section class="card" id="export">
+  <h2>게임에 넣기</h2>
+  <p class="sub">한 번 만든 캐릭터를 세 가지 방법으로 쓸 수 있어요.</p>
+
+  <h3>Unity · Godot 프로젝트로 바로 내보내기</h3>
+  <div class="pair">
+    <div><ol class="steps">
+      <li><b>내보내기 창 열기</b>
+        <span class="ui">내보내기</span> → <b>Unity / Godot 프로젝트로 내보내기</b>.</li>
+      <li><b>엔진과 프로젝트 폴더 고르기</b>
+        Unity나 Godot을 고르고 <b>폴더 선택...</b>으로 프로젝트 폴더를 골라요. 프로젝트 안의 아무 폴더를 골라도 맨 위 폴더를 찾아가요.</li>
+      <li><b>내보내기</b>
+        임포터가 없으면 넣고, 있으면 최신으로 바꿔요. Godot은 플러그인도 자동으로 켜요. 마지막 엔진과 폴더를 기억해서, 다음부터는 바로 <b>내보내기</b>만 누르면 돼요.</li>
+    </ol></div>
+    <div><div class="shot px"><img src="img/export.png" alt="Unity / Godot 프로젝트로 내보내기 창"></div></div>
+  </div>
+  <div class="tablebox"><table class="map">
+    <tr><th></th><th>Unity</th><th>Godot</th></tr>
+    <tr><td>캐릭터</td><td><code>Assets/Characters/이름/</code></td><td><code>characters/이름/</code></td></tr>
+    <tr><td>임포터</td><td><code>Assets/PixelBone/Editor/</code></td><td><code>addons/pixelbone/</code> (플러그인 자동 켜기)</td></tr>
+    <tr><td>쓰는 법</td><td><code>이름.chuckchu</code>를 씬에 끌어다 놓기. 애니메이션마다 클립이 있고 Animator 상태 이름이 같아요. <code>animator.Play("walk")</code></td><td>씬으로 들어와요(Skeleton2D + AnimationPlayer). <code>$AnimationPlayer.play("walk")</code></td></tr>
+  </table></div>
+  <div class="tip"><b>크기 맞추기</b> 캐릭터 크기는 <b>PPU</b>로 정해요(조립 모드에서 아무것도 안 고르면 오른쪽에 보여요). 게임의 다른 스프라이트와 같은 값으로 맞추세요. 다시 내보내면 엔진 쪽도 자동으로 갱신돼요.</div>
+  <p class="muted">Godot 에디터를 켜 둔 채로 내보냈다면 프로젝트를 한 번 다시 열어 주세요. 임포터 파일을 직접 복사하고 싶다면 <code>build/importers</code> 폴더에도 있어요.</p>
+
+  <h3>스프라이트시트 (어디서나)</h3>
+  <p>회전한 도트가 지저분해 보이거나 다른 엔진에서 쓰고 싶다면 <span class="ui">내보내기</span> → <b>스프라이트시트 PNG로 굽기</b>를 쓰세요.
+    모든 프레임을 1배율로 그려서 애니메이션당 한 줄씩 담은 PNG와, 칸 크기·발밑 기준점이 적힌 JSON을 만들어요.</p>
+  <img class="sheet" src="img/hero_sheet.png" alt="구운 스프라이트시트">
+  <p class="caption">예제 캐릭터를 구운 결과. 한 줄이 애니메이션 하나예요.</p>
+</section>
+
+<section class="card" id="made">
+  <h2>척추뼈는 어떻게 만들어졌나 — Godot × Spine</h2>
+  <p class="sub">이름부터 Spine(척추)에서 따왔어요. 일하는 방식은 Spine을, 몸체는 Godot을 빌렸어요.</p>
+
+  <div class="origin">
+    <div class="mini"><h4>Spine에서 가져온 것<span>작업 방식</span></h4>
+      <p>Spine은 2D 게임 업계에서 널리 쓰는 유료 본 애니메이션 툴이에요. 척추뼈는 Spine의 <b>개념과 작업 순서</b>를 그대로 따라 했어요. 조립 모드와 움직이기 모드를 나누는 것, 본 → 슬롯 → 첨부로 이어지는 구조, 메시와 웨이트, 그리기 순서, 도프시트 타임라인이 모두 Spine에서 익숙한 방식이에요.</p></div>
+    <div class="mini"><h4>Godot에서 가져온 것<span>몸체</span></h4>
+      <p>척추뼈 프로그램 자체는 무료 게임 엔진 <b>Godot 4.7</b>로 만든 앱이에요. 창과 버튼, 타임라인은 Godot의 UI 기능으로 만들었고, 캔버스의 캐릭터는 Godot에 들어 있는 2D 뼈대 기능(Skeleton2D, Bone2D)으로 움직여요. 다 만든 앱을 <code>척추뼈.exe</code> 하나로 내보낸 거예요.</p></div>
+  </div>
+  <div class="note">Spine의 프로그램 코드나 파일 형식은 쓰지 않았어요. 생각하는 방식만 빌려 와서 처음부터 새로 만들었고, 저장 형식도 척추뼈만의 <code>.chuckchu</code>예요. 그래서 Spine 라이선스나 Spine 런타임 없이 무료로 쓸 수 있어요. 대신 Spine의 스킨, 이벤트, 경로 제약 같은 고급 기능은 없어요.</div>
+
+  <h3>그림이 게임까지 가는 길</h3>
+  <div class="flow">
+    <div class="box"><b>Aseprite</b><small>레이어로 나눠 그린 도트 파츠</small></div>
+    <div class="arrow">→</div>
+    <div class="box core"><b>척추뼈</b><small>Godot으로 만든 앱. 본을 심고 포즈를 잡아 <code style="background:transparent;border-color:#5A5D64;color:#fff">.chuckchu</code>로 저장</small></div>
+    <div class="arrow">→</div>
+    <div class="box"><b>Unity · Godot · PNG</b><small>임포터가 각 엔진의 기본 부품으로 바꿔 줘요</small></div>
+  </div>
+  <p><code>.chuckchu</code>는 사람이 읽을 수 있는 글자 파일(JSON)이고, 이미지는 옆 <code>images</code> 폴더의 PNG 그대로예요. 어느 엔진에서 열어도 같은 규칙으로 읽히도록 중간 다리 역할을 해요.</p>
+
+  <h3>같은 개념, 각 프로그램에서의 이름</h3>
+  <div class="tablebox"><table class="map">
+    <tr><th>척추뼈</th><th>Spine에서는</th><th>Godot에서는</th><th>Unity에서는</th></tr>
+    <tr><td>본</td><td>Bone</td><td>Bone2D (Skeleton2D 안)</td><td>빈 GameObject의 Transform</td></tr>
+    <tr><td>이미지 (파츠)</td><td>Slot + Region 첨부</td><td>Sprite2D</td><td>SpriteRenderer</td></tr>
+    <tr><td>메시 · 웨이트</td><td>Mesh 첨부 + Weights</td><td>Polygon2D (본으로 스키닝)</td><td>SkinnedMeshRenderer</td></tr>
+    <tr><td>교체용 이미지</td><td>한 슬롯의 여러 첨부</td><td>번갈아 보이는 Sprite2D</td><td>번갈아 켜지는 GameObject</td></tr>
+    <tr><td>그리기 순서 (키)</td><td>Draw order (Draw Order 타임라인)</td><td>z_index</td><td>Sorting order</td></tr>
+    <tr><td>움직임 곡선</td><td>Bezier 커브 (그래프)</td><td>1/60초 간격 키</td><td>AnimationCurve</td></tr>
+    <tr><td>크기 X·Y 키 따로</td><td>Scale X / Y 분리 타임라인</td><td>scale:x / scale:y 트랙</td><td>m_LocalScale.x / .y 커브</td></tr>
+    <tr><td>흔들림</td><td>Physics 제약 (4.2부터)</td><td colspan="2">척추뼈에서 회전 키로 구워서 넣어요 (엔진에서 따로 계산하지 않아요)</td></tr>
+    <tr><td>애니메이션 · 키</td><td>Animation · Dopesheet 키</td><td>AnimationPlayer 트랙</td><td>AnimationClip + Animator</td></tr>
+    <tr><td>조립 모드의 기본 포즈</td><td>Setup pose</td><td>RESET 애니메이션</td><td>키가 없는 값은 기본 포즈로 채움</td></tr>
+    <tr><td>IK 도구</td><td>IK 제약</td><td colspan="2">포즈를 잡는 도구라서 결과는 보통 회전 키로 저장돼요</td></tr>
+  </table></div>
+  <p class="muted">애니메이션에 키가 없는 본은 기본 포즈로 돌아간다는 규칙도 Spine과 같아요. 두 임포터 모두 이 규칙대로 빈 트랙을 채워서, 애니메이션을 바꿔도 이전 포즈가 남지 않아요.</p>
+</section>
+
+<section class="card" id="ai">
+  <h2>AI에게 모션 맡기기</h2>
+  <p class="sub">조립만 해 두면, 모션 초안은 AI에게 부탁할 수 있어요.</p>
+  <ol class="steps">
+    <li><b>캐릭터를 조립하고 저장해요</b>
+      이미지와 본 배치까지는 직접 해 주세요. 관절 위치는 그림을 보는 눈이 제일 정확해요.</li>
+    <li><b>Claude Code 같은 AI 에이전트에게 이렇게 부탁해요</b>
+      <pre>척추뼈.exe --headless -- guide 를 실행해서 설명서를 읽고,
+D:\내캐릭터\hero.chuckchu 에 attack 애니메이션을 만들어줘.
+8프레임, 오른팔로 내려치기, 끊어서 재생.
+validate로 검사하고 render로 그림 뽑아서 확인해줘.</pre>
+      AI용 설명서가 exe 안에 들어 있어서 exe 하나만 알려주면 돼요. 명령을 실행하고 그림을 볼 수 있는 에이전트여야 결과가 좋아요.
+      AI는 설명서대로 키를 써 넣고, 직접 미리보기를 그려서 확인하고, 이상하면 고친 다음 결과를 알려 줘요.</li>
+    <li><b>미리보기를 확인해요</b>
+      캐릭터 폴더 안 <code>_preview</code>에 프레임별 그림이 저장돼요. 프레임 번호, 지면선, 본이 함께 그려져 있어요.</li>
+    <li><b>앱에서 다듬어요</b>
+      척추뼈로 열어서 재생해 보고, 타이밍이나 각도를 손보면 완성. Unity·Godot에는 다시 내보내면 반영돼요.</li>
+  </ol>
+  <img class="sheet" style="max-width:100%" src="img/ai_attack.png" alt="AI가 만든 공격 모션 미리보기">
+  <p class="caption">예제 캐릭터에 AI가 만든 attack 모션. 예제 파일에 들어 있어요.</p>
+  <div class="tip"><b>잘 맡기는 법</b> 프레임 수, 반복 여부, 어느 팔·방향인지, 느낌(빠르게, 묵직하게)을 함께 말해 주면 더 정확해요. 대기·걷기·공격·피격·사망 같은 정형화된 모션의 초안에 강하고, 손맛은 직접 넣는 걸 추천해요.</div>
+  <h3>명령줄 기능</h3>
+  <p class="muted">AI나 스크립트가 쓰는 기능이에요. 직접 쓸 일은 거의 없어요.</p>
+  <pre>척추뼈.exe --headless -- guide                           AI용 작업 설명서
+척추뼈.exe --headless -- format                          파일 형식 명세
+척추뼈.exe --headless -- info     hero.chuckchu [anim]   구조 요약
+척추뼈.exe --headless -- validate hero.chuckchu          오류 검사
+척추뼈.exe --headless -- fix      hero.chuckchu          형식 정리
+척추뼈.exe -- render hero.chuckchu --anim attack --bones  미리보기 PNG</pre>
+</section>
+
+<section class="card" id="keys">
+  <h2>단축키</h2>
+  <p class="sub">프로그램에서 <span class="menu">도움말</span>이나 <kbd>F1</kbd>을 누르면 이 설명서가 열려요. 메뉴 오른쪽에도 단축키가 적혀 있어요.</p>
+  <table class="keys">
+    <tr><td><kbd>Tab</kbd></td><td>조립 → 움직이기 → 빛 순서로 모드 바꾸기</td></tr>
+    <tr><td><kbd>R</kbd> <kbd>G</kbd> <kbd>S</kbd></td><td>회전 · 이동 · 크기</td></tr>
+    <tr><td><kbd>B</kbd> <kbd>K</kbd> <kbd>W</kbd></td><td>본 만들기 · IK · 웨이트</td></tr>
+    <tr><td><kbd>Space</kbd></td><td>재생 / 정지 (목록을 클릭해 둔 상태에서도)</td></tr>
+    <tr><td><kbd>Z</kbd> <kbd>X</kbd> · <kbd>←</kbd> <kbd>→</kbd> · <kbd>Home</kbd> <kbd>End</kbd></td><td>이전/다음 프레임 · 처음/끝 프레임</td></tr>
+    <tr><td><kbd>Ctrl</kbd>+<kbd>C</kbd> / <kbd>V</kbd></td><td>움직이기: 고른 키(없으면 지금 프레임 전체) 복사 / 재생 위치에 붙여넣기 · 조립: 파츠를 고르고 <kbd>Ctrl</kbd>+<kbd>V</kbd>면 클립보드 그림을 교체용 이미지로</td></tr>
+    <tr><td><kbd>Delete</kbd></td><td>고른 키 삭제 (조립 모드에선 고른 본·이미지 삭제)</td></tr>
+    <tr><td>키 클릭 · <kbd>Shift</kbd>+클릭 · 빈 칸 드래그</td><td>키 고르기 · 더하기 · 사각형으로 여러 개</td></tr>
+    <tr><td>키 드래그 · <kbd>Ctrl</kbd>+키 드래그</td><td>고른 키 옮기기 · 복사</td></tr>
+    <tr><td><kbd>F2</kbd> · 더블클릭</td><td>구성 목록에서 이름 바꾸기</td></tr>
+    <tr><td>항목 이름 좌우 드래그</td><td>값 세밀하게 (<kbd>Shift</kbd> 크게 · <kbd>Alt</kbd> 더 세밀하게)</td></tr>
+    <tr><td>크기 도구에서 <kbd>Ctrl</kbd>+드래그</td><td>한 축만 (본 방향 X / 수직 Y)</td></tr>
+    <tr><td><kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Y</kbd></td><td>되돌리기 / 다시 하기</td></tr>
+    <tr><td><kbd>Ctrl</kbd>+<kbd>S</kbd> · <kbd>Ctrl</kbd>+<kbd>O</kbd> · <kbd>Ctrl</kbd>+<kbd>N</kbd></td><td>저장 · 열기 · 새로 만들기</td></tr>
+    <tr><td><kbd>O</kbd> · <kbd>H</kbd> · <kbd>F</kbd> · <kbd>Esc</kbd></td><td>어니언 스킨 · 본 보이기/숨기기 · 화면 맞춤 · 선택 해제</td></tr>
+    <tr><td>마우스 휠 · 우클릭 드래그</td><td>확대/축소 · 화면 이동</td></tr>
+    <tr><td>슬라이더 위에서 휠 · <kbd>Shift</kbd>+휠</td><td>값 한 칸씩 · 10칸씩</td></tr>
+    <tr><td><kbd>Shift</kbd>+드래그</td><td>회전 15° 단위 · 이동은 픽셀 스냅 잠깐 반대로 · 웨이트 빼기</td></tr>
+    <tr><td>목록 우클릭 · 눈 버튼</td><td>이름 바꾸기·지우기·색 · 캔버스에서 보이기/숨기기</td></tr>
+    <tr><td>격자 우클릭</td><td>X·Y 축선 · 빛 아이콘 켜고 끄기</td></tr>
+    <tr><td><span class="ui">⋯</span> → 흔들림 키로 굽기</td><td>흔들림을 회전 키로 · 되돌리기도 같은 메뉴에</td></tr>
+  </table>
+</section>
+
+<section class="card" id="faq">
+  <h2>자주 묻는 질문</h2>
+  <h3>회전하면 도트가 지저분해져요</h3>
+  <p class="muted">본 회전은 픽셀을 비스듬히 그리기 때문에 생기는 현상이에요. 크게 돌아가는 부분은 기울어진 그림을 교체용 이미지로 하나 더 그려 두면 깔끔해요. <b>끊어서 재생</b>을 켜고 <b>스프라이트시트로 굽기</b>를 쓰면 1배율로 픽셀이 딱 맞게 그려진 프레임을 얻을 수 있어요. 필요하면 구운 시트를 도트 툴에서 살짝 손보면 돼요.</p>
+  <h3>이미지 위치가 어긋나게 들어와요</h3>
+  <p class="muted">모든 파츠를 <b>같은 크기 캔버스</b>에서 저장했는지 확인하세요. 크기가 다르면 각자 가운데에 놓여요. 그럴 땐 이동(<kbd>G</kbd>) 도구로 옮기면 돼요.</p>
+  <h3>애니메이션을 바꾸면 이상한 포즈가 남아요</h3>
+  <p class="muted">키가 없는 본은 조립 모드의 기본 포즈로 돌아가요. Unity·Godot 임포터도 같은 규칙을 따라요. 특정 포즈를 유지하고 싶으면 그 애니메이션에도 키를 넣어 주세요.</p>
+  <h3>파츠가 캔버스에서 안 보여요</h3>
+  <p class="muted">구성 목록에서 그 파츠나 위의 본에 눈이 감겨 있는지 확인해 보세요. 눈 버튼을 다시 누르면 보여요.</p>
+  <h3>메시가 찌그러져요</h3>
+  <p class="muted">본을 다 그린 다음에 메시로 바꾸는 게 좋아요. 메시를 만든 뒤 본 위치를 바꿨다면 <span class="ui">격자 다시 만들기</span>를 눌러 주세요.</p>
+  <h3>파일은 어떻게 생겼나요?</h3>
+  <p class="muted">척추뼈 파일의 확장자는 <code>.chuckchu</code>예요. 사람이 읽을 수 있는 JSON이고, 이미지는 옆 <code>images</code> 폴더의 PNG 그대로예요. 예전에 만든 <code>.pxb</code> 파일도 내용이 같아서 그대로 열리고, Unity·Godot 임포터도 둘 다 읽어요. 형식은 <code>FORMAT.md</code>에 정리돼 있어요.</p>
+  <h3>다른 컴퓨터에서 쓰려면요?</h3>
+  <p class="muted"><code>척추뼈.exe</code>만 옮기면 돼요. 작업 파일은 <code>.chuckchu</code>와 옆의 <code>images</code> 폴더를 같이 옮기세요. 테마·최근 파일 같은 설정은 컴퓨터마다 따로 저장돼요. 처음 실행할 때 Windows가 경고하면 <b>추가 정보 → 실행</b>을 누르세요.</p>
+  <h3>파츠를 벡터 그대로 쓸 수는 없나요?</h3>
+  <p class="muted">SVG를 넣을 수는 있지만 들어오는 순간 픽셀 이미지로 바뀌어요. 본으로 휘게 하는 메시, Unity·Godot으로 보내는 임포터, 스프라이트시트 굽기가 모두 픽셀 이미지를 기준으로 동작하고, Godot과 Unity의 2D 스프라이트도 픽셀 이미지를 그리기 때문이에요. 크게 키워도 선명한 진짜 벡터 캐릭터가 필요하면 벡터 전용 툴이 맞아요.</p>
+</section>
+
+<footer>척추뼈 · 개인용 도구 · Godot 4.7로 만들었어요 · 글꼴 갈무리 모노 11 (OFL)</footer>
+</div>
+</body>
+</html>

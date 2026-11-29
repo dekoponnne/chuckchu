@@ -1,0 +1,36 @@
+{
+	"image": "hero_sheet.png",
+	"cell": [
+		32,
+		50
+	],
+	"origin": [
+		15,
+		47
+	],
+	"pivot": [
+		0.46875,
+		0.0600000000000001
+	],
+	"fps": 12.0,
+	"animations": [
+		{
+			"name": "idle",
+			"row": 0,
+			"frames": 12,
+			"loop": true
+		},
+		{
+			"name": "walk",
+			"row": 1,
+			"frames": 8,
+			"loop": true
+		},
+		{
+			"name": "attack",
+			"row": 2,
+			"frames": 9,
+			"loop": false
+		}
+	]
+}

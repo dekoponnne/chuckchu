@@ -1,0 +1,7 @@
+[plugin]
+
+name="척추뼈 Importer (PixelBone)"
+description="Imports 척추뼈/PixelBone (.chuckchu / .pxb) characters as Skeleton2D scenes with an AnimationPlayer."
+author="척추뼈"
+version="1.0"
+script="plugin.gd"
