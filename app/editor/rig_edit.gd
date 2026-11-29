@@ -484,3 +484,236 @@ static func solve_ik(rig: Dictionary, pose_bones: Dictionary, bone: String, targ
 		a_name: _nearest_angle(a_local, float(pa["rot"])),
 		bone: _nearest_angle(b_local, float(pb["rot"])),
 	}
+
+
+# ---------------------------------------------------------------- 좌우 대칭 (mirror)
+
+## Side tokens, tried in this order; the first kind found in a name is swapped everywhere in it.
+## [regex, {token: opposite}]
+const _SIDE_RULES := [
+	["(?<=^|[_\\- ])(l|r|L|R)(?=$|[_\\- 0-9])", {"l": "r", "r": "l", "L": "R", "R": "L"}],
+	["left|right|Left|Right|LEFT|RIGHT", {"left": "right", "right": "left", "Left": "Right", "Right": "Left", "LEFT": "RIGHT", "RIGHT": "LEFT"}],
+	["왼쪽|오른쪽|왼|오른", {"왼쪽": "오른쪽", "오른쪽": "왼쪽", "왼": "오른", "오른": "왼"}],
+	["(?<=^|[_\\- ])(좌|우)(?=$|[_\\- 0-9])", {"좌": "우", "우": "좌"}],
+	["(?<=[a-z0-9])(L|R)(?=$|[A-Z_0-9])", {"L": "R", "R": "L"}],
+	["(?<=[_\\- ])(1|2)(?=$|[_\\- ])", {"1": "2", "2": "1"}],
+]
+
+
+## Name of the other side: arm_l <-> arm_r, leftArm <-> rightArm, 왼팔 <-> 오른팔, leg_1 <-> leg_2.
+## "" when the name says no side.
+static func mirror_name(n: String) -> String:
+	for rule in _SIDE_RULES:
+		var re := RegEx.create_from_string(rule[0])
+		var ms := re.search_all(n)
+		if ms.is_empty():
+			continue
+		var out := ""
+		var at := 0
+		for m in ms:
+			out += n.substr(at, m.get_start() - at) + str(rule[1][m.get_string()])
+			at = m.get_end()
+		return out + n.substr(at)
+	return ""
+
+
+## The bone and everything under it, parents first.
+static func subtree(rig: Dictionary, top: String) -> Array:
+	var out: Array = []
+	for b in rig["bones"]:
+		if is_descendant(rig, b["name"], top):
+			out.append(b["name"])
+	return out
+
+
+## Where the mirror line is (a vertical line x = this, in character space).
+## axis "center" = the character's middle (X = 0); "parent" = through the parent bone's start.
+static func mirror_axis_x(rig: Dictionary, top: String, axis: String) -> float:
+	if axis == "parent":
+		var p: String = Chuckchu.find_bone(rig, top).get("parent", "")
+		if p != "":
+			return Chuckchu.compute_globals(rig)[p].origin.x
+	return 0.0
+
+
+static func _mirror_xf(ax: float) -> Transform2D:
+	return Transform2D(Vector2(-1, 0), Vector2(0, 1), Vector2(2.0 * ax, 0))
+
+
+## Mirror the bone's own Y too, so a mirrored bone is a normal (unflipped) bone pointing the other way.
+const _FLIP_Y := Transform2D(Vector2(1, 0), Vector2(0, -1), Vector2.ZERO)
+
+
+static func _clean(v: float, step: float) -> float:
+	return snappedf(v, step) + 0.0  # + 0.0 turns -0 into 0
+
+
+static func _canon_deg(d: float) -> float:
+	d = _clean(wrapf(d, -180.0, 180.0), 0.001)
+	return 180.0 if d <= -180.0 + 0.0005 else d
+
+
+## Writes a bone transform into d with tidy numbers. near_rot: keep rot within 180 of it (NAN = -180..180).
+static func _set_bone_xf(d: Dictionary, xf: Transform2D, near_rot: float = NAN) -> void:
+	Chuckchu.xf_to_dict(xf, d)
+	d["x"] = _clean(d["x"], 0.001)
+	d["y"] = _clean(d["y"], 0.001)
+	d["sx"] = _clean(d["sx"], 0.0001)
+	d["sy"] = _clean(d["sy"], 0.0001)
+	if is_nan(near_rot):
+		d["rot"] = _canon_deg(d["rot"])
+	else:
+		d["rot"] = _clean(near_rot + wrapf(float(d["rot"]) - near_rot, -180.0, 180.0), 0.001)
+
+
+## Sprite in a mirrored bone: same spot, image flipped left-right (sx negated).
+## (flip-Y · T·R·S = T(x,-y)·R(180-rot)·S(-sx,sy))
+static func _mirror_sprite(a: Dictionary) -> Dictionary:
+	var m: Dictionary = a.duplicate(true)
+	m["y"] = _clean(-float(a["y"]), 0.001)
+	m["rot"] = _canon_deg(180.0 - float(a["rot"]))
+	m["sx"] = _clean(-float(a["sx"]), 0.0001)
+	return m
+
+
+static func _mirror_attachment(a: Dictionary, mx: Transform2D, bone_map: Dictionary) -> Dictionary:
+	if a["type"] != "mesh":
+		return _mirror_sprite(a)
+	var m: Dictionary = a.duplicate(true)
+	var vs: Array = m["verts"]
+	for i in range(0, vs.size() - 1, 2):
+		var p := mx * Vector2(float(vs[i]), float(vs[i + 1]))
+		vs[i] = _clean(p.x, 0.001)
+		vs[i + 1] = _clean(p.y, 0.001)
+	var tr: Array = m["tris"]
+	for i in range(0, tr.size() - 2, 3):  # mirrored -> reverse the winding
+		var t = tr[i + 1]
+		tr[i + 1] = tr[i + 2]
+		tr[i + 2] = t
+	for wl in m["weights"]:
+		for p in wl:
+			p[0] = bone_map.get(p[0], p[0])
+	if m.has("from_sprite"):
+		m["from_sprite"] = _mirror_sprite(m["from_sprite"])
+	return m
+
+
+## Copy names for `names` (the part being copied): {src: dst} plus the clashing names in `clash`.
+## An other-side name that already exists clashes: overwrite = reuse it (unless protect(name)), else
+## a new name (arm_r_2). A name inside the part itself is never reused (arm_1 -> arm_1_mirror).
+static func _plan_names(names: Array, existing: Array, overwrite: bool, protect: Callable, clash: Array) -> Dictionary:
+	var src_set := {}
+	for n in names:
+		src_set[n] = true
+	var taken := existing.duplicate()
+	var used := {}
+	var out := {}
+	for n in names:
+		var want := mirror_name(n)
+		if want == "" or src_set.has(want):
+			want = n + "_mirror"
+		var dst := want
+		if want in existing:
+			clash.append(want)
+			if not overwrite or used.has(want) or protect.call(want):
+				dst = unique_name(taken, want)
+		elif want in taken:
+			dst = unique_name(taken, want)
+		taken.append(dst)
+		used[dst] = true
+		out[n] = dst
+	return out
+
+
+## Names 좌우 대칭 복사 would use: {"bones": {src: dst}, "slots": {src: dst}, "clash": [existing names]}.
+## Bones above the copied part are never overwritten.
+static func mirror_plan(rig: Dictionary, top: String, overwrite: bool = false) -> Dictionary:
+	var src := subtree(rig, top)
+	var clash: Array = []
+	var bones := _plan_names(src, bone_names(rig), overwrite, func(x: String) -> bool: return is_descendant(rig, top, x), clash)
+	var snames: Array = []
+	for s in rig["slots"]:
+		if s["bone"] in src:
+			snames.append(s["name"])
+	var sclash: Array = []
+	var slots := _plan_names(snames, slot_names(rig), overwrite, func(_x: String) -> bool: return false, sclash)
+	for c in sclash:
+		clash.append("이미지 " + c)
+	return {"bones": bones, "slots": slots, "clash": clash}
+
+
+## 좌우 대칭 복사: a mirrored copy of `top`, its child bones and their images, next to the original
+## (same parent). Bones keep normal scale (the mirror is in their angle and position); sprites
+## get sx negated; mesh points are mirrored. overwrite: other-side bones / images that already
+## exist are replaced in place (their animation keys stay). Returns the plan with final names.
+static func mirror_copy(rig: Dictionary, top: String, axis: String = "center", overwrite: bool = false) -> Dictionary:
+	if Chuckchu.find_bone(rig, top).is_empty():
+		return {}
+	var plan := mirror_plan(rig, top, overwrite)
+	var bmap: Dictionary = plan["bones"]
+	var smap: Dictionary = plan["slots"]
+	var mx := _mirror_xf(mirror_axis_x(rig, top, axis))
+	var g := Chuckchu.compute_globals(rig)
+	var new_g := {}
+	for n in subtree(rig, top):
+		var b := Chuckchu.find_bone(rig, n)
+		var parent: String = b["parent"] if n == top else bmap[b["parent"]]
+		var pg: Transform2D = g.get(parent, Transform2D.IDENTITY) if n == top else new_g[parent]
+		var want: Transform2D = mx * g[n] * _FLIP_Y
+		new_g[bmap[n]] = want
+		var dst := Chuckchu.find_bone(rig, bmap[n])
+		if dst.is_empty():
+			dst = Chuckchu.new_bone(bmap[n], parent)
+			for k in ["color", "jiggle"]:
+				if b.has(k):
+					dst[k] = b[k].duplicate() if b[k] is Dictionary else b[k]
+			rig["bones"].append(dst)
+		dst["parent"] = parent
+		dst["length"] = b["length"]
+		_set_bone_xf(dst, pg.affine_inverse() * want)
+	rig["bones"] = Chuckchu.sort_bones(rig["bones"])
+	for sn in smap:
+		var s := Chuckchu.find_slot(rig, sn)
+		var atts := {}
+		for an in s["attachments"]:
+			atts[an] = _mirror_attachment(s["attachments"][an], mx, bmap)
+		var dst := Chuckchu.find_slot(rig, smap[sn])
+		if dst.is_empty():
+			dst = Chuckchu.new_slot(smap[sn], bmap[s["bone"]])
+			if s.has("color"):
+				dst["color"] = s["color"]
+			rig["slots"].insert(Chuckchu.slot_index(rig, sn) + 1, dst)  # drawn just in front of the original
+		dst["bone"] = bmap[s["bone"]]
+		dst["attachments"] = atts
+		dst["attachment"] = s["attachment"]
+	return plan
+
+
+## Other-side bones that exist for `top` and its children: {src: dst} (none inside the part itself).
+static func opposite_bones(rig: Dictionary, top: String) -> Dictionary:
+	var src := subtree(rig, top)
+	var out := {}
+	for n in src:
+		var o := mirror_name(n)
+		if o != "" and not o in src and not Chuckchu.find_bone(rig, o).is_empty() and not is_descendant(rig, top, o):
+			out[n] = o
+	return out
+
+
+## 반대쪽에 셋업 값 맞추기: puts each existing other-side bone (arm_r for arm_l, ...) at the mirrored
+## setup position and angle. Images, parents and animations are left alone. Returns bones changed.
+static func match_opposite(rig: Dictionary, top: String, axis: String = "center") -> Array:
+	var pairs := opposite_bones(rig, top)
+	var mx := _mirror_xf(mirror_axis_x(rig, top, axis))
+	var g := Chuckchu.compute_globals(rig)
+	var done: Array = []
+	for n in subtree(rig, top):
+		if not pairs.has(n):
+			continue
+		var dst := Chuckchu.find_bone(rig, pairs[n])
+		var now := Chuckchu.compute_globals(rig)
+		var pg: Transform2D = now.get(dst["parent"], Transform2D.IDENTITY)
+		_set_bone_xf(dst, pg.affine_inverse() * (mx * g[n] * _FLIP_Y), float(dst["rot"]))
+		dst["length"] = Chuckchu.find_bone(rig, n)["length"]
+		done.append(pairs[n])
+	return done

@@ -47,6 +47,7 @@ var mode := "setup"
 var tool: int = Tool.ROTATE
 var sel_type := ""     # "", "bone", "slot"
 var sel_name := ""
+var mirror_axis := "center"  # 좌우 대칭 line: "center" (X = 0) or "parent" (through the parent bone)
 var anim_name := ""
 var time := 0.0
 var playing := false
@@ -1325,6 +1326,12 @@ func _on_tree_input(event: InputEvent) -> void:
 	color_menu.set_item_shortcut(0, _shortcut(KEY_F2), true)
 	color_menu.add_item("지우기", MENU_DELETE)
 	color_menu.set_item_shortcut(1, _shortcut(KEY_DELETE), true)
+	if md["type"] == "bone" and mode == "setup":
+		color_menu.add_separator("좌우 대칭 (%s)" % mirror_axis_label())
+		color_menu.add_item("좌우 대칭 복사", MENU_MIRROR)
+		var pairs := RigEdit.opposite_bones(rig, md["name"])
+		if not pairs.is_empty():
+			color_menu.add_item("반대쪽에 셋업 값 맞추기 → " + ", ".join(pairs.values().slice(0, 2)) + ("…" if pairs.size() > 2 else ""), MENU_MATCH)
 	color_menu.add_separator("색")
 	color_menu.add_item("색 없음", 0)
 	for i in Ui.ITEM_COLORS.size():
@@ -1345,11 +1352,19 @@ func _on_color_menu(id: int) -> void:
 	if id == MENU_DELETE:
 		delete_item(md["type"], md["name"])
 		return
+	if id == MENU_MIRROR:
+		mirror_bone(md["name"])
+		return
+	if id == MENU_MATCH:
+		match_opposite(md["name"])
+		return
 	set_item_color(md["type"], md["name"], "" if id == 0 else Ui.ITEM_COLORS[id - 1][1])
 
 
 const MENU_RENAME := 100
 const MENU_DELETE := 101
+const MENU_MIRROR := 102
+const MENU_MATCH := 103
 const TREE_DRAG_FLAGS := Tree.DROP_MODE_ON_ITEM | Tree.DROP_MODE_INBETWEEN
 
 
@@ -1432,6 +1447,85 @@ func delete_item(type: String, item: String) -> void:
 		sel_type = ""
 		sel_name = ""
 	rebuild()
+
+
+# ---- 좌우 대칭 (mirror, setup mode): RigEdit.mirror_copy / match_opposite, one undo step each
+
+var mirror_dialog: AcceptDialog
+
+
+func mirror_axis_label() -> String:
+	return "부모 본 기준" if mirror_axis == "parent" else "중심선 X=0"
+
+
+func set_mirror_axis(a: String) -> void:
+	mirror_axis = "parent" if a == "parent" else "center"
+	inspector.rebuild()
+
+
+## 좌우 대칭 복사 of a bone, its children and their images. Asks first when other-side names
+## already exist: 덮어쓰기 / 새 이름으로 / 취소.
+func mirror_bone(bone: String) -> void:
+	if mode != "setup" or Chuckchu.find_bone(rig, bone).is_empty():
+		return
+	var plan := RigEdit.mirror_plan(rig, bone)
+	if plan["clash"].is_empty():
+		mirror_now(bone, false)
+		return
+	if mirror_dialog != null and is_instance_valid(mirror_dialog):
+		mirror_dialog.queue_free()
+	var d := AcceptDialog.new()
+	mirror_dialog = d
+	d.title = "좌우 대칭 복사"
+	var names: Array = plan["clash"].slice(0, 6)
+	d.dialog_text = "반대쪽 이름이 이미 있어요:
+%s%s
+
+덮어쓰기: 그 본·이미지를 거울상으로 바꿔요. 애니메이션 키는 그대로예요.
+새 이름으로: 그대로 두고 %s 같은 새 이름으로 만들어요." % [
+		", ".join(names), " …" if plan["clash"].size() > 6 else "", RigEdit.mirror_plan(rig, bone)["bones"][bone]]
+	d.ok_button_text = "덮어쓰기"
+	d.add_button("새 이름으로", true, "rename")
+	var cancel := d.add_cancel_button("취소")
+	d.get_ok_button().get_parent().move_child(cancel, -1)
+	_style_dialog_buttons(d, d.get_ok_button())
+	add_child(d)
+	d.confirmed.connect(func():
+		d.queue_free()
+		mirror_now(bone, true))
+	d.custom_action.connect(func(action):
+		if action == "rename":
+			d.hide()
+			d.queue_free()
+			mirror_now(bone, false))
+	d.canceled.connect(d.queue_free)
+	d.popup_centered()
+
+
+func mirror_now(bone: String, overwrite: bool) -> void:
+	var plan := RigEdit.mirror_copy(rig, bone, mirror_axis, overwrite)
+	if plan.is_empty():
+		return
+	commit()
+	sel_type = "bone"
+	sel_name = plan["bones"][bone]
+	paint_bone = sel_name
+	rebuild()
+	toast("좌우 대칭 복사: %s (본 %d개, 이미지 %d개)" % [sel_name, plan["bones"].size(), plan["slots"].size()])
+
+
+## 반대쪽에 셋업 값 맞추기: other-side bones that exist move to the mirrored setup position / angle.
+func match_opposite(bone: String) -> void:
+	if mode != "setup":
+		return
+	var done := RigEdit.match_opposite(rig, bone, mirror_axis)
+	if done.is_empty():
+		show_message("반대쪽 본을 찾지 못했어요.
+이름이 arm_l ↔ arm_r, left ↔ right, 왼 ↔ 오른, arm_1 ↔ arm_2처럼 짝이어야 해요.")
+		return
+	commit()
+	rebuild()
+	toast("반대쪽에 셋업 값 맞춤: " + ", ".join(done))
 
 
 # ---- outline drag: drop ON a bone = put inside it, drop between rows = next to that row,

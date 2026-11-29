@@ -316,6 +316,7 @@ func _bone_panel() -> void:
 			main.commit_soon(), 1.0, 1.0, lmax, true)
 		_note("항목 이름을 좌우로 끌면 소수점까지 세밀하게 바뀌어요. 슬라이더 위 휠: 한 칸씩, Shift+휠: 10칸씩.")
 		_jiggle_section(b)
+		_mirror_section(name)
 		_space()
 		_button("이 본 삭제", main.delete_selected, "Delete", "DangerButton")
 		_note("자식 본과 붙은 이미지는 부모 본으로 옮겨집니다.")
@@ -356,6 +357,17 @@ func _bone_panel() -> void:
 ## Bone transform as sliders. apply(key, value). keyed: {"pos", "rot", "scale"} -> bool (animate mode).
 ## How the key moves on to the next one: preset buttons + bezier editor (Spine's graph / CSS
 ## cubic-bezier). Works on the keys selected in the timeline, or this item's key at this frame.
+## 좌우 대칭 (setup mode): mirrored copy of the bone + children + images, or match the other side.
+func _mirror_section(name: String) -> void:
+	_section("좌우 대칭", "본 + 자식 + 이미지", "MuteLabel")
+	_option("대칭축", [["center", "캐릭터 중심선 (X=0)"], ["parent", "부모 본 위치 (세로선)"]], main.mirror_axis, main.set_mirror_axis)
+	_button("좌우 대칭 복사", func(): main.mirror_bone(name), "이 본과 자식 본, 붙은 이미지를 거울상으로 복사해요. arm_l → arm_r, left → right, arm_1 → arm_2")
+	var pairs := RigEdit.opposite_bones(main.rig, name)
+	if not pairs.is_empty():
+		_button("반대쪽에 셋업 값 맞추기", func(): main.match_opposite(name), "%s의 위치·각도를 이 본의 거울상으로 맞춰요. 이미지는 그대로예요." % ", ".join(pairs.values()))
+	_note("짝 이름이 없으면 _mirror가 붙어요. 이미지는 좌우로 뒤집혀요(크기 X = -1).")
+
+
 func _curve_section(row: Dictionary) -> void:
 	var sel: Array = main.timeline.sel_keys
 	var targets: Array = sel if not sel.is_empty() else [{"type": row["type"], "name": row["name"], "frame": main.frame()}]
