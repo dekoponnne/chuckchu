@@ -1,4 +1,4 @@
-# 척추뼈 `.chuckchu` 포맷 (version 1, 내부 이름 `pixelbone`)
+# 척추뼈 `.chuckchu` 포맷 (version 1, 내부 이름 `chuckchu`)
 
 `.chuckchu`는 UTF-8 JSON 파일이다. 예전 확장자 `.pxb`도 내용이 같아서 앱과 임포터가 그대로 읽는다. 이미지는 `.chuckchu` 옆 `images/` 폴더의 PNG를 가리킨다.
 
@@ -18,7 +18,7 @@ hero/
 ## 최상위
 | 키 | 설명 |
 |---|---|
-| `format` | `"pixelbone"` |
+| `format` | `"chuckchu"` |
 | `version` | `1` |
 | `name` | 캐릭터 이름 |
 | `ppu` | Unity pixels per unit |

@@ -1,4 +1,4 @@
-## 척추뼈 (PixelBone) main window: owns the rig data, history, selection and all panels.
+## 척추뼈 (Chuckchu) main window: owns the rig data, history, selection and all panels.
 extends Control
 
 const Pxb = preload("res://core/pxb.gd")
@@ -3015,9 +3015,9 @@ func _ask_engine_export() -> void:
 			var dest := EngineExport.character_dir(e, root, export_name())
 			status.text = "프로젝트: %s\n캐릭터 → %s/%s/" % [root, EngineExport.CHAR_DIR[e], export_name()]
 			if e == "godot":
-				status.text += "\n임포터 → addons/pixelbone/ (플러그인도 자동으로 켜요)"
+				status.text += "\n임포터 → addons/chuckchu/ (플러그인도 자동으로 켜요)"
 			else:
-				status.text += "\n임포터 → Assets/PixelBone/Editor/"
+				status.text += "\n임포터 → Assets/Chuckchu/Editor/"
 			if DirAccess.dir_exists_absolute(dest):
 				status.text += "\n같은 이름의 캐릭터가 있어서 새 내용으로 덮어써요."
 			status.add_theme_color_override("font_color", Ui.c("text"))
@@ -3070,7 +3070,7 @@ func export_copy(dir: String) -> void:
 	var folder := dir.path_join(RigEdit.clean_name(rig["name"]))
 	var path := folder.path_join(RigEdit.clean_name(rig["name"]) + "." + EXT)
 	if _write_project(path, false):
-		show_message("내보냈습니다:\n" + path + "\n\nUnity: 이 폴더를 Assets 안에 두면 자동으로 프리팹이 만들어집니다.\nGodot: addons/pixelbone을 켜면 .chuckchu 파일이 씬으로 임포트됩니다.")
+		show_message("내보냈습니다:\n" + path + "\n\nUnity: 이 폴더를 Assets 안에 두면 자동으로 프리팹이 만들어집니다.\nGodot: addons/chuckchu을 켜면 .chuckchu 파일이 씬으로 임포트됩니다.")
 
 
 func bake_sheets(dir: String) -> void:

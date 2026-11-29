@@ -1,11 +1,11 @@
-// Minimal JSON reader for PixelBone (.pxb) files.
+// Minimal JSON reader for Chuckchu (.pxb) files.
 // Returns Dictionary<string, object>, List<object>, double, string, bool or null.
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 
-namespace PixelBone.Editor
+namespace Chuckchu.Editor
 {
     public static class PxbJson
     {

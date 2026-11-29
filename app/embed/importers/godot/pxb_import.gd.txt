@@ -8,7 +8,7 @@ const Builder = preload("pxb_builder.gd")
 
 
 func _get_importer_name() -> String:
-	return "pixelbone.pxb"
+	return "chuckchu.scene"
 
 
 func _get_visible_name() -> String:
@@ -118,7 +118,7 @@ func _import(source_file: String, save_path: String, options: Dictionary, _platf
 
 ## Setup-pose value of every property that any animation touches: "node_path:property" -> [value, discrete].
 ## Animations that do not animate one of them get a constant key, so switching animations
-## always returns untouched parts to the setup pose (same rule as the PixelBone app).
+## always returns untouched parts to the setup pose (same rule as the Chuckchu app).
 func _setup_defaults(rig: Dictionary, b) -> Dictionary:
 	var out := {}
 	for an in rig["animations"]:
@@ -254,7 +254,7 @@ func _discrete_keys(rig: Dictionary, a: Dictionary, keys: Array, fps: float, n: 
 	return out
 
 
-## Godot property (path suffix) + value converter for each output track of a PixelBone bone track.
+## Godot property (path suffix) + value converter for each output track of a Chuckchu bone track.
 static func _bone_outputs(prop: String) -> Array:
 	match prop:
 		"rot":

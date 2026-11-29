@@ -127,7 +127,7 @@ func _init() -> void:
 		var outside := FileAccess.get_file_as_string(docs_dir.path_join(n))
 		check(inside != "" and inside == outside, "app/docs/%s matches docs/%s (run ./sync_addon.sh)" % [n, n])
 	var EngineExport = load("res://editor/engine_export.gd")
-	var src_of := {"godot": "../importers/godot/addons/pixelbone/", "unity": "../importers/unity/PixelBone/Editor/"}
+	var src_of := {"godot": "../importers/godot/addons/chuckchu/", "unity": "../importers/unity/Chuckchu/Editor/"}
 	for engine in EngineExport.FILES:
 		for ef in EngineExport.FILES[engine]:
 			var inside: String = FileAccess.get_file_as_string(EngineExport.EMBED + ef[0])

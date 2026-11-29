@@ -1,6 +1,6 @@
-# 척추뼈 (PixelBone)
+# 척추뼈 (Chuckchu)
 
-The user-facing name is 척추뼈. Project files are saved as `.chuckchu`; older `.pxb` files (same JSON) still open and import. Internal identifiers stay `pixelbone`/`pxb`: the format name, script names (`pxb.gd`), folders and code namespaces. Lightweight 2D bone animation tool for pixel sprites. The app is a Godot 4.7 project in `app/`; importers are in `importers/`. The format spec is `docs/FORMAT.md`.
+The user-facing name is 척추뼈. Project files are saved as `.chuckchu`; older `.pxb` files (same JSON) still open and import. Internal identifiers are `chuckchu` (format name, importer folders `addons/chuckchu` / `Assets/Chuckchu`, C# namespace `Chuckchu.Editor`) and `pxb` (script names like `pxb.gd`). The old name `pixelbone` is not used any more; files with `"format":"pixelbone"` still open, and engine export moves an old `addons/pixelbone` / `Assets/PixelBone` importer to the new folder. Lightweight 2D bone animation tool for pixel sprites. The app is a Godot 4.7 project in `app/`; importers are in `importers/`. The format spec is `docs/FORMAT.md`.
 
 ## Making or editing animations for the user
 Read `docs/AI_GUIDE.md` first and follow it.
@@ -49,4 +49,4 @@ Godot executable (dev):
   - UI check: `<godot> --path app -- --asetest <file.aseprite> <outdir>`.
 - Lighting: `app/editor/lighting.gd`, `normal_gen.gd` (port of Pixel Art Lighter), and `lit_preview.gdshader`. UI check: `<godot> --path app -- --lighttest <file> <outdir>`.
 - UI style: pro-tool look (`app/editor/ui_theme.gd`): flat panels joined by 1px seams, small radii, one accent. Three palettes share one layout: 중간 회색 (default, `mid`), 흑연 (`graphite`), 제도판 (`drafting`), chosen under 보기 > 색 테마 and saved in `user://settings.cfg`. Read colours with `Ui.c("key")`, never hard-code them. The font is bundled Galmuri Mono 11 (pixel font, no antialiasing) at one size, `Ui.FS` = 12: its pixel grid is 1/12 em, so other sizes break the glyphs. Bones and images can have an editor-only `color` (outline list colours, right-click or 속성 > 목록 색). Keep it beginner friendly, with Korean labels.
-- Build the exe: first force-close any running app with `powershell -Command "Stop-Process -Name 척추뼈,PixelBone -Force -ErrorAction SilentlyContinue"`. Unsaved changes may be lost; the user approved this. Then run `<godot> --headless --path app --export-release "Windows Desktop" ../build/척추뼈.exe`.
+- Build the exe: first force-close any running app with `powershell -Command "Stop-Process -Name 척추뼈,Chuckchu -Force -ErrorAction SilentlyContinue"`. Unsaved changes may be lost; the user approved this. Then run `<godot> --headless --path app --export-release "Windows Desktop" ../build/척추뼈.exe`.

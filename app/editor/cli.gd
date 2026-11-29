@@ -17,7 +17,7 @@ const PreviewDraw = preload("res://editor/preview_draw.gd")
 const COMMANDS := ["help", "guide", "format", "info", "validate", "fix", "render"]
 const DOCS := {"guide": "res://docs/AI_GUIDE.md", "format": "res://docs/FORMAT.md"}
 
-const HELP := """척추뼈 (PixelBone) command line
+const HELP := """척추뼈 (Chuckchu) command line
 AI agents: before editing a .chuckchu file, run 'guide' and read it all (how to work, coordinate
 rules, animation recipes). 'format' prints the full file format spec.
   guide                    prints the AI work guide (Korean).

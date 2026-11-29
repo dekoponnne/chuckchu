@@ -4,20 +4,20 @@
 extends RefCounted
 
 const EMBED := "res://embed/importers/"
-const GODOT_PLUGIN := "res://addons/pixelbone/plugin.cfg"
+const GODOT_PLUGIN := "res://addons/chuckchu/plugin.cfg"
 
 ## engine -> [[embedded file, destination relative to the project root], ...]
 const FILES := {
 	"godot": [
-		["godot/plugin.cfg.txt", "addons/pixelbone/plugin.cfg"],
-		["godot/plugin.gd.txt", "addons/pixelbone/plugin.gd"],
-		["godot/pxb.gd.txt", "addons/pixelbone/pxb.gd"],
-		["godot/pxb_builder.gd.txt", "addons/pixelbone/pxb_builder.gd"],
-		["godot/pxb_import.gd.txt", "addons/pixelbone/pxb_import.gd"],
+		["godot/plugin.cfg.txt", "addons/chuckchu/plugin.cfg"],
+		["godot/plugin.gd.txt", "addons/chuckchu/plugin.gd"],
+		["godot/pxb.gd.txt", "addons/chuckchu/pxb.gd"],
+		["godot/pxb_builder.gd.txt", "addons/chuckchu/pxb_builder.gd"],
+		["godot/pxb_import.gd.txt", "addons/chuckchu/pxb_import.gd"],
 	],
 	"unity": [
-		["unity/PxbImporter.cs.txt", "Assets/PixelBone/Editor/PxbImporter.cs"],
-		["unity/PxbJson.cs.txt", "Assets/PixelBone/Editor/PxbJson.cs"],
+		["unity/PxbImporter.cs.txt", "Assets/Chuckchu/Editor/PxbImporter.cs"],
+		["unity/PxbJson.cs.txt", "Assets/Chuckchu/Editor/PxbJson.cs"],
 	],
 }
 
@@ -49,6 +49,7 @@ static func find_root(engine: String, dir: String) -> String:
 
 ## Copies the importer into the project (overwrites an older one). Returns "" or an error.
 static func install_importer(engine: String, root: String) -> String:
+	_move_old_importer(engine, root)
 	for f in FILES[engine]:
 		var text := FileAccess.get_file_as_string(EMBED + f[0])
 		if text == "":
@@ -63,6 +64,45 @@ static func install_importer(engine: String, root: String) -> String:
 	if engine == "godot":
 		return enable_godot_plugin(root.path_join("project.godot"))
 	return ""
+
+
+## Before the rename the importer lived in addons/pixelbone (Godot) / Assets/PixelBone (Unity).
+## The folder is moved (with Godot .uid / Unity .meta files, so references stay valid) instead of
+## leaving two importers for the same file type; the old plugin entry in project.godot is renamed.
+const OLD_DIRS := {"godot": ["addons/pixelbone", "addons/chuckchu"], "unity": ["Assets/PixelBone", "Assets/Chuckchu"]}
+
+
+static func _move_old_importer(engine: String, root: String) -> void:
+	var old: String = root.path_join(OLD_DIRS[engine][0])
+	var new: String = root.path_join(OLD_DIRS[engine][1])
+	if DirAccess.dir_exists_absolute(old):
+		if DirAccess.dir_exists_absolute(new):
+			_remove_tree(old)
+		else:
+			DirAccess.rename_absolute(old, new)
+		if engine == "unity" and FileAccess.file_exists(old + ".meta"):
+			if FileAccess.file_exists(new + ".meta"):
+				DirAccess.remove_absolute(old + ".meta")
+			else:
+				DirAccess.rename_absolute(old + ".meta", new + ".meta")
+	if engine == "godot":
+		var pf := root.path_join("project.godot")
+		var text := FileAccess.get_file_as_string(pf)
+		var old_cfg := '"res://addons/pixelbone/plugin.cfg"'
+		if text.contains(old_cfg):
+			text = text.replace(", " + old_cfg, "").replace(old_cfg + ", ", "") if text.contains('"' + GODOT_PLUGIN + '"') else text.replace(old_cfg, '"' + GODOT_PLUGIN + '"')
+			var f := FileAccess.open(pf, FileAccess.WRITE)
+			if f != null:
+				f.store_string(text)
+				f.close()
+
+
+static func _remove_tree(dir: String) -> void:
+	for d in DirAccess.get_directories_at(dir):
+		_remove_tree(dir.path_join(d))
+	for f in DirAccess.get_files_at(dir):
+		DirAccess.remove_absolute(dir.path_join(f))
+	DirAccess.remove_absolute(dir)
 
 
 ## Turns the addon on in project.godot ([editor_plugins] enabled=...). Leaves other plugins alone.

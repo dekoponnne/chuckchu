@@ -1,4 +1,4 @@
-## Builds Godot nodes from a PixelBone rig:
+## Builds Godot nodes from a Chuckchu rig:
 ##   Root(Node2D)
 ##     Skeleton(Skeleton2D) -> Bone2D tree, sprite attachments are Sprite2D children of their bone
 ##     <slot>__<attachment>(Polygon2D)  mesh attachments, skinned by Skeleton

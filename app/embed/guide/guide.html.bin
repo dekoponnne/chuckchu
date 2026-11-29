@@ -420,7 +420,7 @@
   <div class="tablebox"><table class="map">
     <tr><th></th><th>Unity</th><th>Godot</th></tr>
     <tr><td>캐릭터</td><td><code>Assets/Characters/이름/</code></td><td><code>characters/이름/</code></td></tr>
-    <tr><td>임포터</td><td><code>Assets/PixelBone/Editor/</code></td><td><code>addons/pixelbone/</code> (플러그인 자동 켜기)</td></tr>
+    <tr><td>임포터</td><td><code>Assets/Chuckchu/Editor/</code></td><td><code>addons/chuckchu/</code> (플러그인 자동 켜기)</td></tr>
     <tr><td>쓰는 법</td><td><code>이름.chuckchu</code>를 씬에 끌어다 놓기. 애니메이션마다 클립이 있고 Animator 상태 이름이 같아요. <code>animator.Play("walk")</code></td><td>씬으로 들어와요(Skeleton2D + AnimationPlayer). <code>$AnimationPlayer.play("walk")</code></td></tr>
   </table></div>
   <div class="tip"><b>크기 맞추기</b> 캐릭터 크기는 <b>PPU</b>로 정해요(조립 모드에서 아무것도 안 고르면 오른쪽에 보여요). 게임의 다른 스프라이트와 같은 값으로 맞추세요. 다시 내보내면 엔진 쪽도 자동으로 갱신돼요.</div>

@@ -1,8 +1,8 @@
-// 척추뼈 / PixelBone importer for Unity (.chuckchu, older .pxb).
+// 척추뼈 / Chuckchu importer for Unity (.chuckchu, older .pxb).
 // Drop an exported folder (hero.chuckchu + images/) anywhere under Assets/ and this creates:
 //   - a prefab-like GameObject: bone Transforms, SpriteRenderers (cut-out parts), SkinnedMeshRenderers (meshes)
 //   - one AnimationClip per animation and an AnimatorController (first animation = default state)
-// Re-exporting from PixelBone over the same folder updates everything automatically.
+// Re-exporting from Chuckchu over the same folder updates everything automatically.
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -12,7 +12,7 @@ using UnityEditor.Animations;
 using UnityEditor.AssetImporters;
 using UnityEngine;
 
-namespace PixelBone.Editor
+namespace Chuckchu.Editor
 {
     [ScriptedImporter(5, new[] { "chuckchu", "pxb" })]
     public class PxbImporter : ScriptedImporter
@@ -84,7 +84,7 @@ namespace PixelBone.Editor
             return Bez(s, c[1], c[3]);
         }
 
-        /// Same rules as Pxb.sample_keys in the PixelBone app (see docs/FORMAT.md).
+        /// Same rules as Pxb.sample_keys in the Chuckchu app (see docs/FORMAT.md).
         static Key Sample(List<Key> keys, float t, bool discrete)
         {
             if (t <= keys[0].t + EPS) return keys[0];
@@ -106,7 +106,7 @@ namespace PixelBone.Editor
             return keys[keys.Count - 1];
         }
 
-        /// Builds the list of (time, key) points a Unity curve needs to reproduce PixelBone sampling.
+        /// Builds the list of (time, key) points a Unity curve needs to reproduce Chuckchu sampling.
         /// constant[i] = hold value until the next point.
         static List<(float t, Key k, bool constant)> CurvePoints(List<Key> keys, bool stepped, bool discrete, float length, float fps)
         {

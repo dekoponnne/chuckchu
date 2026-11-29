@@ -1,5 +1,5 @@
-## PixelBone core: the .pxb data format, math and animation sampling.
-## Shared by the PixelBone app and the Godot importer addon (copied there by tools/sync_addon).
+## Chuckchu core: the .pxb data format, math and animation sampling.
+## Shared by the Chuckchu app and the Godot importer addon (copied there by tools/sync_addon).
 ## The rig is a plain Dictionary that maps 1:1 to the JSON file (see docs/FORMAT.md).
 extends RefCounted
 
@@ -16,7 +16,7 @@ const BONE_TRACKS := ["rot", "pos", "scale", "scale_x", "scale_y"]  # "curve": k
 
 static func new_rig() -> Dictionary:
 	return {
-		"format": "pixelbone", "version": VERSION, "name": "character",
+		"format": "chuckchu", "version": VERSION, "name": "character",
 		"ppu": 32.0, "fps": 12.0,
 		"images": {}, "bones": [], "slots": [], "animations": {}, "sources": {},
 	}
